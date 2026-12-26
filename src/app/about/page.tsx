@@ -56,29 +56,28 @@ export default async function AboutPage() {
               label="About"
               title={identity.name}
             />
-            <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
-              <Reveal>
-                <div className="space-y-5">
-                  {identity.aboutNarrative.map((paragraph) => (
-                    <p
-                      key={paragraph}
-                      className="text-lg leading-relaxed text-mist"
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-              </Reveal>
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr]">
+              {/* No Reveal: the first text must not wait for scripts */}
+              <div className="hero-ignite space-y-5">
+                {identity.aboutNarrative.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="text-lg leading-relaxed text-mist"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
               <Reveal delay={120}>
                 <dl className="space-y-4 rounded-lg border border-line/70 bg-abyss p-6 font-mono text-sm">
                   <div>
-                    <dt className="text-[11px] tracking-[0.2em] text-faint uppercase">
+                    <dt className="text-xs tracking-[0.2em] text-faint uppercase">
                       Location
                     </dt>
                     <dd className="mt-1 text-polar/90">{identity.location}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] tracking-[0.2em] text-faint uppercase">
+                    <dt className="text-xs tracking-[0.2em] text-faint uppercase">
                       Focus
                     </dt>
                     <dd className="mt-1 text-polar/90">
