@@ -10,8 +10,15 @@ const fact = (id: string, label: string, text: string): Fact => ({
   text,
   href: `/${id}`,
 });
-const facts = [
-  fact("me", "About", "Ankit: Full-stack engineer, mostly backend."),
+const facts: Fact[] = [
+  {
+    ...fact("me", "About", "Ankit: Full-stack engineer, mostly backend."),
+    intro: true,
+  },
+  {
+    ...fact("all", "Projects", "Projects, what Ankit has built: a list."),
+    intro: true,
+  },
   fact(
     "tl",
     "TicketLedger",
@@ -35,6 +42,15 @@ describe("picking facts", () => {
   });
   it("introduces Ankit when there is no subject", () => {
     assert.equal(pickFacts("who is Ankit?", facts)[0].id, "me");
+  });
+  it("introduces Ankit to somebody who asks about themselves", () => {
+    assert.equal(pickFacts("tell me about myself", facts)[0].id, "me");
+  });
+  it("lets the small words choose the first fact", () => {
+    assert.equal(pickFacts("what has Ankit built", facts)[0].id, "all");
+  });
+  it("starts with the list when asked about projects", () => {
+    assert.equal(pickFacts("tell me about projects", facts)[0].id, "all");
   });
   it("finds nothing for a strange question", () => {
     assert.deepEqual(pickFacts("best pizza recipe", facts), []);
