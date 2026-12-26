@@ -104,7 +104,7 @@ The first visit after that still gets the old page and starts the refresh; later
 
 - The tests run by hand. Only lint, type check and build run before each commit.
 - `ask` checks numbers and names, not meaning, so a wrong sentence made of the right words can pass.
-- The 3D scenes have no pause button, and the home scene still moves slowly when the visitor asks for reduced motion.
+- Only the 3D scene on About has a pause button. The others stand still only when the visitor asks for reduced motion.
 - Tested in Chrome only. Firefox, Safari and screen readers have not been tried.
 
 Sources and licences of the fonts, icons and logos are in [`ASSETS.md`](ASSETS.md).
