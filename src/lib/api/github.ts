@@ -18,6 +18,8 @@ export interface GithubStats {
   totalContributions: number;
   totalRepos: number;
   weeks: Week[];
+  /** ISO time of this answer. */
+  fetchedAt: string;
 }
 
 interface GithubGraphQLResponse {
@@ -104,6 +106,7 @@ async function fetchGithubStats(username: string): Promise<GithubStats | null> {
       contributionsCollection.contributionCalendar.totalContributions,
     totalRepos: repositories.totalCount,
     weeks: contributionsCollection.contributionCalendar.weeks,
+    fetchedAt: new Date().toISOString(),
   };
 }
 

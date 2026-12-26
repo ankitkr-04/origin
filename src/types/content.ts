@@ -73,3 +73,11 @@ export interface SystemMetrics {
   leetcodeSolved: number;
   codeforcesSolved: number;
 }
+
+/** Times are ISO strings; null means unknown. */
+export interface SiteStatus {
+  commit: string | null;
+  builtAt: string | null;
+  githubCheckedAt: string | null;
+  databaseMs: number | null;
+}
