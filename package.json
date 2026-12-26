@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "seed": "tsx scripts/seed.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },
