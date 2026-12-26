@@ -1,6 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { safeFetchJson } from "@/lib/api/fetch-utils";
-import { CACHE_TAGS, LIVE_STATS_CACHE_LIFE } from "@/lib/cache-config";
+import {
+  CACHE_TAGS,
+  FAILED_FETCH_CACHE_LIFE,
+  LIVE_STATS_CACHE_LIFE,
+} from "@/lib/cache-config";
 
 export interface LeetcodeStats {
   totalSolved: number;
@@ -23,7 +27,6 @@ interface LeetcodeGraphQLResponse {
 }
 
 const LEETCODE_GRAPHQL_API = "https://leetcode.com/graphql";
-const FALLBACK_STATS: LeetcodeStats = { totalSolved: 340 };
 
 const USER_PROFILE_QUERY = `
   query getUserProfile($username: String!) {
@@ -38,10 +41,12 @@ const USER_PROFILE_QUERY = `
   }
 `;
 
-export async function getLeetcodeStats(handle: string): Promise<LeetcodeStats> {
+/** Null when LeetCode cannot be reached. */
+export async function getLeetcodeStats(
+  handle: string,
+): Promise<LeetcodeStats | null> {
   "use cache";
   cacheTag(CACHE_TAGS.coding);
-  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   const data = await safeFetchJson<LeetcodeGraphQLResponse>(
     LEETCODE_GRAPHQL_API,
@@ -61,8 +66,10 @@ export async function getLeetcodeStats(handle: string): Promise<LeetcodeStats> {
   );
 
   if (!data || data.errors || !data.data?.matchedUser) {
-    return FALLBACK_STATS;
+    cacheLife(FAILED_FETCH_CACHE_LIFE);
+    return null;
   }
+  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   const acStats = data.data.matchedUser.submitStats.acSubmissionNum;
   const allDiff = acStats.find((s) => s.difficulty === "All");

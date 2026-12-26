@@ -19,14 +19,14 @@ import { getSystemMetrics } from "@/lib/metrics";
 export function generateMetadata(): Metadata {
   return {
     title: "About",
-    description: `Final-year CS student building storage engines, servers, and high-concurrency backends.`,
+    description:
+      "Full-stack engineer, mostly backend: projects, experience, skills and education.",
   };
 }
 
 const ABOUT_CONFIG = {
-  focusAreas: "Backend, Distributed system, and Concurrency",
-  availability: "From June 2026",
-  experienceTitle: "Backend & systems engineering",
+  focusAreas: "Backend, full stack and AI features",
+  experienceTitle: "Experience",
 };
 
 export default async function AboutPage() {
@@ -50,7 +50,12 @@ export default async function AboutPage() {
           <CpuSchematic />
 
           <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <SectionHeading index="001" label="About" title={identity.name} />
+            <SectionHeading
+              as="h1"
+              index="001"
+              label="About"
+              title={identity.name}
+            />
             <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
               <Reveal>
                 <div className="space-y-5">
@@ -78,14 +83,6 @@ export default async function AboutPage() {
                     </dt>
                     <dd className="mt-1 text-polar/90">
                       {ABOUT_CONFIG.focusAreas}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] tracking-[0.2em] text-faint uppercase">
-                      Available
-                    </dt>
-                    <dd className="mt-1 text-flame">
-                      {ABOUT_CONFIG.availability}
                     </dd>
                   </div>
                 </dl>
@@ -134,29 +131,33 @@ export default async function AboutPage() {
                       <p className="mt-1 font-mono text-xs text-faint">
                         {experience.period}
                       </p>
-                      <p className="mt-5 leading-relaxed text-mist">
-                        {experience.summary}
-                      </p>
+                      {experience.summary ? (
+                        <p className="mt-5 leading-relaxed text-mist">
+                          {experience.summary}
+                        </p>
+                      ) : null}
                     </div>
                   </Reveal>
-                  <Reveal delay={120}>
-                    <ul className="space-y-4">
-                      {experience.highlights.map((highlight) => (
-                        <li
-                          key={highlight}
-                          className="flex gap-3 leading-relaxed"
-                        >
-                          <span
-                            className="mt-[9px] size-1 shrink-0 rounded-full bg-ember/70"
-                            aria-hidden
-                          />
-                          <span className="text-sm text-polar/80">
-                            {highlight}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Reveal>
+                  {experience.highlights.length > 0 ? (
+                    <Reveal delay={120}>
+                      <ul className="space-y-4">
+                        {experience.highlights.map((highlight) => (
+                          <li
+                            key={highlight}
+                            className="flex gap-3 leading-relaxed"
+                          >
+                            <span
+                              className="mt-[9px] size-1 shrink-0 rounded-full bg-ember/70"
+                              aria-hidden
+                            />
+                            <span className="text-sm text-polar/80">
+                              {highlight}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </Reveal>
+                  ) : null}
                 </div>
               ))}
             </div>

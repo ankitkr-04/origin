@@ -2,17 +2,8 @@ import { WalVisualizer } from "@/components/projects/wal-visualizer";
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/types/content";
 
-/**
- * Full project write-up, shared by the intercepted modal and the standalone
- * /projects/[slug] page.
- */
-export function ProjectDetail({
-  project,
-  isModal = true,
-}: {
-  project: Project;
-  isModal?: boolean;
-}) {
+/** Full project write-up for /projects/[slug]. */
+export function ProjectDetail({ project }: { project: Project }) {
   return (
     <article>
       <div className="flex flex-wrap items-center gap-3">
@@ -33,7 +24,7 @@ export function ProjectDetail({
         {project.tagline}
       </p>
 
-      {project.slug === "stratadb" && !isModal && (
+      {project.slug === "stratadb" && (
         <div className="mt-10 mb-14">
           <WalVisualizer />
         </div>

@@ -35,6 +35,8 @@ yarn-error.log*
 
 # vercel
 .vercel
+#neon
+.neon
 
 # typescript
 *.tsbuildinfo
@@ -47,6 +49,7 @@ next-env.d.ts
 #llm
 .agents/*
 .claude/*
+.kit/
 CLAUDE.md
 AGENTS.md
 .mcp.json

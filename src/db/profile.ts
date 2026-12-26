@@ -35,7 +35,7 @@ export async function getAchievements(): Promise<Achievement[]> {
     try {
       const identity = await getIdentity();
       const cfInfo = await getCodeforcesUserInfo(identity.codeforcesHandle);
-      if (cfInfo.rating > 0) {
+      if (cfInfo && cfInfo.rating > 0) {
         const rank = cfInfo.rank.charAt(0).toUpperCase() + cfInfo.rank.slice(1);
         results[cfIndex].value = `${rank} · ${cfInfo.rating}`;
       }
@@ -117,7 +117,7 @@ export async function getAchievementStats(): Promise<
     try {
       const identity = await getIdentity();
       const cfInfo = await getCodeforcesUserInfo(identity.codeforcesHandle);
-      if (cfInfo.rating > 0) {
+      if (cfInfo && cfInfo.rating > 0) {
         const rank = cfInfo.rank.charAt(0).toUpperCase() + cfInfo.rank.slice(1);
         results[cfIndex].label = `Codeforces ${rank}`;
         results[cfIndex].value = cfInfo.rating.toString();

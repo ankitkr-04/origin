@@ -186,6 +186,7 @@ export function GithubHeatmap({ stats }: { stats: GithubStats }) {
               <div className="flex gap-1.5">
                 {month.columns.map((col, cIndex) => (
                   <div
+                    // biome-ignore lint/suspicious/noArrayIndexKey: weeks keep their place in the grid
                     key={`col-${month.id}-${cIndex}`}
                     className="flex flex-col gap-1.5"
                   >
@@ -193,6 +194,7 @@ export function GithubHeatmap({ stats }: { stats: GithubStats }) {
                       if (!day) {
                         return (
                           <div
+                            // biome-ignore lint/suspicious/noArrayIndexKey: weekdays keep their place in the grid
                             key={`empty-${month.id}-${cIndex}-${dIndex}`}
                             className="h-3 w-3"
                           />

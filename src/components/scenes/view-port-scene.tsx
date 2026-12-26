@@ -4,7 +4,7 @@ import { View } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 
-export function GlobalCanvas() {
+export default function ViewPortScene() {
   const [frameloop, setFrameloop] = useState<"always" | "never">("always");
 
   useEffect(() => {

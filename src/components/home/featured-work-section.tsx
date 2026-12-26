@@ -1,4 +1,4 @@
-import { FeaturedWorkList } from "@/components/home/featured-work-list";
+import { ProjectCase } from "@/components/projects/project-case";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -16,12 +16,16 @@ export async function FeaturedWorkSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="001"
+          index="002"
           label="Selected work"
-          title="Systems built from first principles"
+          title="Built for the hard cases"
         />
 
-        <FeaturedWorkList flagshipProjects={flagshipProjects} />
+        <div>
+          {flagshipProjects.map((project, i) => (
+            <ProjectCase key={project.slug} project={project} index={i} />
+          ))}
+        </div>
 
         <Reveal className="mt-14">
           <Button variant="frost" href="/projects">

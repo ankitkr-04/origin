@@ -7,6 +7,8 @@ interface SectionHeadingProps {
   title: string;
   /** Optional θ temperature readout shown at the end of the eyebrow row. */
   readout?: string;
+  /** Use "h1" for the heading that names the page. */
+  as?: "h1" | "h2";
 }
 
 export function SectionHeading({
@@ -14,6 +16,7 @@ export function SectionHeading({
   label,
   title,
   readout,
+  as: Heading = "h2",
 }: SectionHeadingProps) {
   return (
     <Reveal className="mb-12 md:mb-16">
@@ -28,9 +31,9 @@ export function SectionHeading({
           </span>
         ) : null}
       </div>
-      <h2 className="type-frozen mt-5 text-2xl text-balance md:text-4xl">
+      <Heading className="type-frozen mt-5 text-2xl text-balance md:text-4xl">
         {title}
-      </h2>
+      </Heading>
     </Reveal>
   );
 }

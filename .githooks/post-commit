@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the maintainer's local checks, if this clone has them.
+kit="$(git rev-parse --git-common-dir)/kit/tool/bin/kit"
+[ ! -f "$kit" ] || exec python3 "$kit" git-hook post-commit "$@"

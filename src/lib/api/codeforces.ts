@@ -1,6 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { safeFetchJson } from "@/lib/api/fetch-utils";
-import { CACHE_TAGS, LIVE_STATS_CACHE_LIFE } from "@/lib/cache-config";
+import {
+  CACHE_TAGS,
+  FAILED_FETCH_CACHE_LIFE,
+  LIVE_STATS_CACHE_LIFE,
+} from "@/lib/cache-config";
 
 export interface CodeforcesStats {
   totalSolved: number;
@@ -40,28 +44,22 @@ interface CodeforcesUserInfoResponse {
 
 const CODEFORCES_REST_API = "https://codeforces.com/api";
 
-const FALLBACK_STATS: CodeforcesStats = { totalSolved: 200 };
-const FALLBACK_USER_INFO: CodeforcesUserInfo = {
-  rating: 1663,
-  rank: "expert",
-  maxRating: 1663,
-  maxRank: "expert",
-};
-
+/** Null when Codeforces cannot be reached. */
 export async function getCodeforcesStats(
   handle: string,
-): Promise<CodeforcesStats> {
+): Promise<CodeforcesStats | null> {
   "use cache";
   cacheTag(CACHE_TAGS.coding);
-  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   const data = await safeFetchJson<CodeforcesUserStatusResponse>(
     `${CODEFORCES_REST_API}/user.status?handle=${handle}&from=1&count=10000`,
   );
 
-  if (!data || data.status !== "OK") {
-    return FALLBACK_STATS;
+  if (data?.status !== "OK") {
+    cacheLife(FAILED_FETCH_CACHE_LIFE);
+    return null;
   }
+  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   // Dedupe by problem contestId + index (e.g. 1543A) where verdict is OK
   const solvedProblems = new Set<string>();
@@ -75,12 +73,12 @@ export async function getCodeforcesStats(
   return { totalSolved: solvedProblems.size };
 }
 
+/** Null when Codeforces cannot be reached; the database then has the rating. */
 export async function getCodeforcesUserInfo(
   handle: string,
-): Promise<CodeforcesUserInfo> {
+): Promise<CodeforcesUserInfo | null> {
   "use cache";
   cacheTag(CACHE_TAGS.coding);
-  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   const data = await safeFetchJson<CodeforcesUserInfoResponse>(
     `${CODEFORCES_REST_API}/user.info?handles=${handle}`,
@@ -88,8 +86,10 @@ export async function getCodeforcesUserInfo(
 
   const user = data?.status === "OK" ? data.result[0] : undefined;
   if (!user) {
-    return FALLBACK_USER_INFO;
+    cacheLife(FAILED_FETCH_CACHE_LIFE);
+    return null;
   }
+  cacheLife(LIVE_STATS_CACHE_LIFE);
 
   return {
     rating: user.rating ?? 0,

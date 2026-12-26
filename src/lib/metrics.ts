@@ -1,61 +1,43 @@
 import { getIdentity } from "@/db/identity";
+import type { SolvedCounts } from "@/types/content";
 import { getCodeforcesStats } from "./api/codeforces";
 import { type GithubStats, getGithubStats } from "./api/github";
 import { getLeetcodeStats } from "./api/leetcode";
 
-export interface SystemMetrics {
-  githubCommits: number;
-  dsaSolved: number;
-  leetcodeSolved: number;
-  codeforcesSolved: number;
+/** Shown when a provider is down. The real total was 556 in December 2026. */
+const SOLVED_AT_LEAST = "300+";
+
+export interface SystemMetrics extends SolvedCounts {
+  /** LeetCode and Codeforces together, ready to show. */
+  totalSolved: string;
   githubData: GithubStats | null;
 }
 
+/** Live numbers from GitHub, LeetCode and Codeforces. One may fail alone. */
 export async function getSystemMetrics(): Promise<SystemMetrics> {
-  // 1. Fetch identity to get handles
   const identity = await getIdentity();
+  const [github, leetcode, codeforces] = await Promise.allSettled([
+    getGithubStats(identity.githubHandle),
+    getLeetcodeStats(identity.leetcodeHandle),
+    getCodeforcesStats(identity.codeforcesHandle),
+  ]);
 
-  // 2. Fetch all three APIs using Promise.allSettled to prevent one failure from bringing down all stats
-  const [githubResult, leetcodeResult, codeforcesResult] =
-    await Promise.allSettled([
-      getGithubStats(identity.githubHandle),
-      getLeetcodeStats(identity.leetcodeHandle),
-      getCodeforcesStats(identity.codeforcesHandle),
-    ]);
-
-  // 3. Process results with fallbacks for failures
-  let githubCommits = 0;
-  let githubData: GithubStats | null = null;
-  if (githubResult.status === "fulfilled") {
-    githubCommits = githubResult.value.totalCommitContributions;
-    githubData = githubResult.value;
-  } else {
-    // Silently continue with fallbacks
-  }
-
-  let dsaSolved = 0;
-  let leetcodeSolved = 0;
-  let codeforcesSolved = 0;
-
-  if (leetcodeResult.status === "fulfilled") {
-    leetcodeSolved = leetcodeResult.value.totalSolved;
-    dsaSolved += leetcodeSolved;
-  } else {
-    // Silently continue with fallbacks
-  }
-
-  if (codeforcesResult.status === "fulfilled") {
-    codeforcesSolved = codeforcesResult.value.totalSolved;
-    dsaSolved += codeforcesSolved;
-  } else {
-    // Silently continue with fallbacks
-  }
+  const leetcodeSolved =
+    leetcode.status === "fulfilled"
+      ? (leetcode.value?.totalSolved ?? null)
+      : null;
+  const codeforcesSolved =
+    codeforces.status === "fulfilled"
+      ? (codeforces.value?.totalSolved ?? null)
+      : null;
 
   return {
-    githubCommits,
-    dsaSolved,
     leetcodeSolved,
     codeforcesSolved,
-    githubData,
+    totalSolved:
+      leetcodeSolved !== null && codeforcesSolved !== null
+        ? String(leetcodeSolved + codeforcesSolved)
+        : SOLVED_AT_LEAST,
+    githubData: github.status === "fulfilled" ? github.value : null,
   };
 }

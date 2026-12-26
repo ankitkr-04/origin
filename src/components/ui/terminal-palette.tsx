@@ -8,12 +8,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { getSiteStatus } from "@/app/actions/status";
 import {
   execCatAbout,
   execGrep,
   execLsProjects,
   execWhoami,
 } from "@/app/actions/terminal";
+import { TerminalStatus } from "@/components/ui/terminal-status";
 
 type HistoryEntry = {
   id: string;
@@ -33,23 +35,11 @@ const HELP_OUTPUT = (
     <span className="text-flame">grep &lt;term&gt;</span>
     <span>Search projects and skills</span>
     <span className="text-flame">go &lt;page&gt;</span>
-    <span>Navigate (about, projects, contact)</span>
+    <span>Open a page (projects, about, resume, contact)</span>
     <span className="text-flame">status</span>
-    <span>System telemetry</span>
+    <span>Deploy, data and database, live</span>
     <span className="text-flame">clear</span>
     <span>Clear terminal</span>
-  </div>
-);
-
-const TELEMETRY_OUTPUT = (
-  <div className="text-mist">
-    <p className="text-faint uppercase text-[10px] mb-2">
-      [demo mode — illustrative system telemetry]
-    </p>
-    <p>Core Threads: 16/16</p>
-    <p>Memory Cache: 1.2GB/8GB</p>
-    <p>Thermal State: Stable (21°C)</p>
-    <p>LSM Compaction: Idle</p>
   </div>
 );
 
@@ -241,7 +231,8 @@ export function TerminalPalette() {
     }
 
     if (base === "temp" || base === "status") {
-      addEntry(TELEMETRY_OUTPUT);
+      const status = await getSiteStatus();
+      addEntry(<TerminalStatus status={status} />);
       return;
     }
 

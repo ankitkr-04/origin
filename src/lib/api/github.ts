@@ -1,5 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { CACHE_TAGS, LIVE_STATS_CACHE_LIFE } from "@/lib/cache-config";
+import {
+  CACHE_TAGS,
+  FAILED_FETCH_CACHE_LIFE,
+  GITHUB_CACHE_LIFE,
+} from "@/lib/cache-config";
 
 interface ContributionDay {
   contributionCount: number;
@@ -11,17 +15,17 @@ interface Week {
 }
 
 export interface GithubStats {
-  totalCommitContributions: number;
   totalContributions: number;
   totalRepos: number;
   weeks: Week[];
+  /** ISO time of this answer. */
+  fetchedAt: string;
 }
 
 interface GithubGraphQLResponse {
-  data: {
-    user: {
+  data?: {
+    user?: {
       contributionsCollection: {
-        totalCommitContributions: number;
         contributionCalendar: {
           totalContributions: number;
           weeks: Week[];
@@ -41,7 +45,6 @@ const USER_CONTRIBUTIONS_QUERY = `
   query($userName: String!) {
     user(login: $userName) {
       contributionsCollection {
-        totalCommitContributions
         contributionCalendar {
           totalContributions
           weeks {
@@ -59,17 +62,28 @@ const USER_CONTRIBUTIONS_QUERY = `
   }
 `;
 
-export async function getGithubStats(username: string): Promise<GithubStats> {
+/**
+ * Contribution data for the last 12 months, or null when GitHub cannot be
+ * read. It must not throw: an error inside "use cache" stops the whole build,
+ * so one expired token would block every deploy.
+ */
+export async function getGithubStats(
+  username: string,
+): Promise<GithubStats | null> {
   "use cache";
   cacheTag(CACHE_TAGS.githubContributions);
-  cacheLife(LIVE_STATS_CACHE_LIFE);
 
+  const stats = await fetchGithubStats(username);
+  cacheLife(stats ? GITHUB_CACHE_LIFE : FAILED_FETCH_CACHE_LIFE);
+  return stats;
+}
+
+async function fetchGithubStats(username: string): Promise<GithubStats | null> {
   const token = process.env.GITHUB_PERSONAL_ACCESS_TOKEN;
-  if (!token) {
-    throw new Error("GITHUB_PERSONAL_ACCESS_TOKEN is not set");
-  }
+  if (!token) return unavailable("GITHUB_PERSONAL_ACCESS_TOKEN is not set");
 
   const response = await fetch(GITHUB_GRAPHQL_API, {
+    cache: "no-store", // "use cache" above keeps the result
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -79,25 +93,25 @@ export async function getGithubStats(username: string): Promise<GithubStats> {
       query: USER_CONTRIBUTIONS_QUERY,
       variables: { userName: username },
     }),
-  });
+  }).catch(() => null);
 
-  if (!response.ok) {
-    throw new Error(`GitHub API returned ${response.status}`);
-  }
+  if (!response) return unavailable("no connection");
+  if (!response.ok) return unavailable(`HTTP ${response.status}`);
 
-  const data: GithubGraphQLResponse = await response.json();
-  if (data.errors) {
-    throw new Error(`GitHub GraphQL error: ${JSON.stringify(data.errors)}`);
-  }
+  const { data, errors }: GithubGraphQLResponse = await response.json();
+  if (errors || !data?.user) return unavailable("GraphQL error");
 
-  const { user } = data.data;
-
+  const { contributionsCollection, repositories } = data.user;
   return {
-    totalCommitContributions:
-      user.contributionsCollection.totalCommitContributions,
     totalContributions:
-      user.contributionsCollection.contributionCalendar.totalContributions,
-    totalRepos: user.repositories.totalCount,
-    weeks: user.contributionsCollection.contributionCalendar.weeks,
+      contributionsCollection.contributionCalendar.totalContributions,
+    totalRepos: repositories.totalCount,
+    weeks: contributionsCollection.contributionCalendar.weeks,
+    fetchedAt: new Date().toISOString(),
   };
+}
+
+function unavailable(reason: string): null {
+  console.error(JSON.stringify({ event: "github_stats_unavailable", reason }));
+  return null;
 }
