@@ -1,73 +1,83 @@
-import { ProjectCard } from "@/components/projects/project-card";
 import { ProjectCase } from "@/components/projects/project-case";
+import { ProjectForge } from "@/components/projects/project-forge";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { Project } from "@/types/content";
+import type { Project, ProjectTier } from "@/types/content";
 
+const SECTIONS: {
+  tier: ProjectTier;
+  label: string;
+  title: string;
+  readout: string;
+}[] = [
+  {
+    tier: "flagship",
+    label: "Flagship",
+    title: "The ones to open first",
+    readout: "θ HOT · IN ACTIVE MEMORY",
+  },
+  {
+    tier: "notable",
+    label: "Notable",
+    title: "Built to solve something specific",
+    readout: "θ WARM · CACHED",
+  },
+  {
+    tier: "archive",
+    label: "Earlier",
+    title: "Where it started",
+    readout: "θ COLD · IMMUTABLE",
+  },
+];
+
+/** All projects in full, from hot to cold, beside the forge that makes them. */
 export function ProjectList({ projects }: { projects: Project[] }) {
-  const flagshipProjects = projects.filter((p) => p.tier === "flagship");
-  const notableProjects = projects.filter((p) => p.tier === "notable");
-  const archiveProjects = projects.filter((p) => p.tier === "archive");
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    projects: projects.filter((project) => project.tier === section.tier),
+  }));
+  const ordered = sections.flatMap((section) => section.projects);
 
   return (
     <main className="pt-14">
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <SectionHeading
-            as="h1"
-            index="001"
-            label="Flagship"
-            title="The ones to open first"
-            readout="θ HOT · IN ACTIVE MEMORY"
-          />
-          <div>
-            {flagshipProjects.map((project, i) => (
-              <ProjectCase
+      <ProjectForge
+        projects={ordered.map(({ slug, name, tier }) => ({ slug, name, tier }))}
+        intro={
+          <Reveal className="py-14 md:py-20">
+            <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
+              Projects · {ordered.length}
+            </p>
+            <h1 className="type-cool mt-6 text-[min(2.25rem,11vw)] leading-[1.06] text-balance md:text-5xl xl:text-6xl">
+              What I built, from <em className="type-molten">hot</em> to cold.
+            </h1>
+          </Reveal>
+        }
+      >
+        {sections.map((section, i) => (
+          <section key={section.tier} className="pt-10 pb-8 md:pt-14">
+            <SectionHeading
+              index={`00${i + 1}`}
+              label={section.label}
+              title={section.title}
+              readout={section.readout}
+            />
+            {section.projects.map((project) => (
+              <div
                 key={project.slug}
-                project={project}
-                index={i}
-                as="h2"
-              />
+                id={project.slug}
+                data-project={project.slug}
+                className="project-stop"
+              >
+                <ProjectCase
+                  project={project}
+                  index={ordered.indexOf(project)}
+                  stacked
+                />
+              </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-line/60 bg-abyss/40 py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <SectionHeading
-            index="002"
-            label="Notable"
-            title="Built to solve something specific"
-            readout="θ WARM · CACHED"
-          />
-          <div className="grid gap-5 md:grid-cols-2">
-            {notableProjects.map((project, i) => (
-              <Reveal key={project.slug} delay={i * 80}>
-                <ProjectCard project={project} />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <SectionHeading
-            index="003"
-            label="Earlier"
-            title="Where it started"
-            readout="θ COLD · IMMUTABLE"
-          />
-          <div className="grid gap-5 md:grid-cols-3">
-            {archiveProjects.map((project, i) => (
-              <Reveal key={project.slug} delay={i * 80}>
-                <ProjectCard project={project} />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+          </section>
+        ))}
+      </ProjectForge>
     </main>
   );
 }

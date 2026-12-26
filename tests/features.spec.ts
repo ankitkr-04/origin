@@ -68,6 +68,22 @@ test("a number opens its proof and closes with Escape", async ({ page }) => {
   await expect(proof).toBeHidden();
 });
 
+test("the forge stays in view and shows the project that is read", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  const stage = page.locator(".forge-stage");
+  await page
+    .getByRole("link", { name: "StrataDB", exact: true })
+    .last()
+    .click();
+  await expect(page).toHaveURL(/#stratadb$/);
+  await expect(stage.locator(".forge-caption")).toHaveText("StrataDB");
+  await expect
+    .poll(async () => (await stage.boundingBox())?.y)
+    .toBeCloseTo(56, 0);
+});
+
 test("the status card never covers the headline at 768 px", async ({
   page,
 }) => {

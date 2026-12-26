@@ -8,21 +8,27 @@ type ProjectCaseProps = {
   index: number;
   /** "h2" where the page title is directly above the list. */
   as?: "h2" | "h3";
+  /** Everything below each other, for a column beside the forge. */
+  stacked?: boolean;
 };
 
-/** Wide editorial row for flagship projects — links into the case study. */
+/** A project with all its facts, as a wide row or stacked in a column. */
 export function ProjectCase({
   project,
   index,
   as: Heading = "h3",
+  stacked = false,
 }: ProjectCaseProps) {
   return (
     <Reveal>
-      <article className="group relative grid gap-8 border-t border-line/60 py-12 md:grid-cols-[1fr_1.4fr] md:py-16">
+      <article
+        className={`group relative grid gap-8 border-t border-line/60 py-12 md:py-16 ${stacked ? "" : "md:grid-cols-[1fr_1.4fr]"}`}
+      >
         <div>
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-xs text-faint">
               {String(index + 1).padStart(2, "0")}
+              {stacked ? ` · ${project.year}` : null}
             </span>
             {project.status === "active" ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-xs tracking-wider text-flame uppercase">

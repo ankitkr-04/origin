@@ -1,8 +1,6 @@
 import {
   box,
   disc,
-  FORGE_BLOCKS,
-  GOLDEN,
   line,
   noise,
   type Place,
