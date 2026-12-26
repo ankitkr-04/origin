@@ -147,7 +147,6 @@ export const projects: Project[] = [
     ],
     metrics: ["100k candidates", "<5 min on CPU", "≤16 GB, no network"],
     repoUrl: "https://github.com/ankitkr-04/candidate-ranker-v2",
-    demoUrl: "https://candidate-ranker-bnaecfdavasak6lyavkdc7.streamlit.app/",
   },
   {
     slug: "museobot",
