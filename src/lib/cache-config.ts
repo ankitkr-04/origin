@@ -19,7 +19,24 @@ export const CONTENT_CACHE_LIFE = {
   revalidate: DAY * 15,
   expire: DAY * 30,
 } as const;
-/** Live stats are fetched on every day, so we cache them for short durations. */
+
+const HOUR = 60 * 60;
+
+/** GitHub activity changes during the day. */
+export const GITHUB_CACHE_LIFE = {
+  stale: 60 * 5,
+  revalidate: HOUR,
+  expire: DAY * 7,
+} as const;
+
+/** After a failed request: ask again soon, but do not hammer the provider. */
+export const FAILED_FETCH_CACHE_LIFE = {
+  stale: 60,
+  revalidate: 60 * 5,
+  expire: DAY,
+} as const;
+
+/** LeetCode and Codeforces counts move slowly. */
 export const LIVE_STATS_CACHE_LIFE = {
   stale: DAY,
   revalidate: DAY * 2,

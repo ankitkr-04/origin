@@ -4,7 +4,6 @@ import { type GithubStats, getGithubStats } from "./api/github";
 import { getLeetcodeStats } from "./api/leetcode";
 
 export interface SystemMetrics {
-  githubCommits: number;
   dsaSolved: number;
   leetcodeSolved: number;
   codeforcesSolved: number;
@@ -24,14 +23,8 @@ export async function getSystemMetrics(): Promise<SystemMetrics> {
     ]);
 
   // 3. Process results with fallbacks for failures
-  let githubCommits = 0;
-  let githubData: GithubStats | null = null;
-  if (githubResult.status === "fulfilled") {
-    githubCommits = githubResult.value.totalCommitContributions;
-    githubData = githubResult.value;
-  } else {
-    // Silently continue with fallbacks
-  }
+  const githubData =
+    githubResult.status === "fulfilled" ? githubResult.value : null;
 
   let dsaSolved = 0;
   let leetcodeSolved = 0;
@@ -52,7 +45,6 @@ export async function getSystemMetrics(): Promise<SystemMetrics> {
   }
 
   return {
-    githubCommits,
     dsaSolved,
     leetcodeSolved,
     codeforcesSolved,

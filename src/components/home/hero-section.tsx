@@ -13,7 +13,7 @@ export async function HeroSection() {
   const identity = await getIdentity();
   const achievementStats = await getAchievementStats();
   const education = await getEducation();
-  const systemMetrics = await getSystemMetrics();
+  const { githubData, dsaSolved } = await getSystemMetrics();
 
   return (
     <section
@@ -95,27 +95,29 @@ export async function HeroSection() {
               </p>
             </div>
 
-            <a
-              href={identity.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-warm
-              className="relative mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line/40 bg-abyss/40 px-4 py-2.5 transition-colors hover:border-line/70 hover:bg-abyss/60"
-            >
-              <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase transition-colors group-hover:text-polar">
-                Github Contributions (12mo)
-              </span>
-              <span className="font-mono text-xs text-polar transition-colors">
-                {systemMetrics.githubCommits}
-              </span>
-            </a>
+            {githubData ? (
+              <a
+                href={identity.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-warm
+                className="relative mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line/40 bg-abyss/40 px-4 py-2.5 transition-colors hover:border-line/70 hover:bg-abyss/60"
+              >
+                <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase transition-colors group-hover:text-polar">
+                  Github Contributions (12mo)
+                </span>
+                <span className="font-mono text-xs text-polar transition-colors">
+                  {githubData.totalContributions.toLocaleString("en")}
+                </span>
+              </a>
+            ) : null}
 
             <div className="relative mt-3 flex items-center justify-between gap-4 rounded-xl border border-line/40 bg-abyss/40 px-4 py-2.5 transition-colors">
               <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase transition-colors">
                 DSA Problems Solved
               </span>
               <span className="font-mono text-xs text-flame transition-colors">
-                {systemMetrics.dsaSolved}
+                {dsaSolved}
               </span>
             </div>
 
