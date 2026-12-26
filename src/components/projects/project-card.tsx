@@ -22,13 +22,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.name}
           </Link>
         </h3>
-        <span className="font-mono text-[11px] text-faint">{project.year}</span>
+        <span className="font-mono text-xs text-faint">{project.year}</span>
       </div>
-      <p className="mt-1 font-mono text-[11px] text-faint">{project.stack}</p>
+      <p className="mt-1 font-mono text-xs text-faint">{project.stack}</p>
       <p className="mt-4 flex-1 text-sm leading-relaxed text-mist">
         {project.summary}
       </p>
-      <p className="mt-6 font-mono text-xs text-flame opacity-0 transition-opacity group-hover:opacity-100">
+      <p className="mt-6 font-mono text-xs text-flame transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
         Open case study →
       </p>
     </article>
