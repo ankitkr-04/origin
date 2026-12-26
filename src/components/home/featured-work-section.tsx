@@ -16,7 +16,7 @@ export async function FeaturedWorkSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="002"
+          index="003"
           label="Selected work"
           title="Built for the hard cases"
         />
