@@ -14,5 +14,5 @@ export const siteConfig = {
     "Next.js",
     "AI engineer",
   ],
-  url: env.NEXT_PUBLIC_SITE_URL,
+  url: env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, ""),
 } as const;

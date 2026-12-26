@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/layout/json-ld";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { ProjectDetail } from "@/components/projects/project-detail";
 import { getIdentity } from "@/db/identity";
 import { getProject, getProjects } from "@/db/projects";
+import { projectLd } from "@/lib/json-ld";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -40,6 +42,7 @@ export default async function ProjectPage({
 
   return (
     <>
+      <JsonLd data={projectLd(project, identity)} />
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="pt-14">
         <div className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">
