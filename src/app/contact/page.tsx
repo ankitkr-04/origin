@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const identity = await getIdentity();
   return {
     title: "Contact",
-    description: `Backend and systems engineering roles from May 2026 — ${identity.location}, working with anyone, anywhere.`,
+    description: `Backend, full-stack and AI engineering roles. Based in ${identity.location}, open to remote.`,
   };
 }
 
@@ -57,9 +57,8 @@ export default async function ContactPage() {
           </Reveal>
           <Reveal delay={200}>
             <p className="mt-6 max-w-xl text-mist md:text-lg">
-              Graduating May 2026, looking for backend and systems engineering
-              roles. If your team cares about correctness and performance, I'd
-              like to talk.
+              I'm open to backend, full-stack and AI engineering roles. If your
+              team cares about correctness, I'd like to talk.
             </p>
           </Reveal>
           <Reveal delay={300}>

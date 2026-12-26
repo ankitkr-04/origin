@@ -17,7 +17,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
             as="h1"
             index="001"
             label="Flagship"
-            title="The systems shelf"
+            title="The ones to open first"
             readout="θ HOT · IN ACTIVE MEMORY"
           />
           <div>

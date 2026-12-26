@@ -18,7 +18,7 @@ export async function FeaturedWorkSection() {
         <SectionHeading
           index="002"
           label="Selected work"
-          title="Systems built from first principles"
+          title="Built for the hard cases"
         />
 
         <div>

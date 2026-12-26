@@ -8,7 +8,7 @@ import { getProjects } from "@/db/projects";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Storage engines, servers, and systems: StrataDB, Axiom, TicketLedger, and the rest of the shelf.",
+    "Booking and payments, AI ranking, a Redis-compatible server, a storage engine, and more.",
 };
 
 export default async function ProjectsPage() {
