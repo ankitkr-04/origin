@@ -20,7 +20,7 @@ export async function HeroSection() {
       id="top"
       className="relative flex min-h-svh flex-col overflow-hidden"
     >
-      {/* Ambient glow + 3D LSM stack, behind everything */}
+      {/* Ambient glow, behind everything */}
       <div className="hero-glow absolute inset-0" aria-hidden />
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 flex-1 items-end gap-10 px-5 pt-24 pb-12 lg:grid-cols-[1.1fr_minmax(0,0.9fr)] md:px-8 md:pb-16">
@@ -68,6 +68,7 @@ export async function HeroSection() {
         </div>
 
         <aside
+          data-log-anchor
           className="hero-ignite warm-card relative w-full max-w-md self-center rounded-4xl lg:max-w-96 lg:justify-self-end"
           style={{ animationDelay: "0.3s" }}
         >

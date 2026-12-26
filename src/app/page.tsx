@@ -6,7 +6,7 @@ import { WritingSection } from "@/components/home/writing-section";
 import { JsonLd } from "@/components/layout/json-ld";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
-import { GlassShardsCanvas } from "@/components/scenes/glass-shards-canvas";
+import { CommitLogCanvas } from "@/components/scenes/commit-log-canvas";
 import { getIdentity, getSocialLinks } from "@/db/identity";
 import { getExperiences, getSkills } from "@/db/profile";
 import { personLd } from "@/lib/json-ld";
@@ -29,7 +29,7 @@ export default async function HomePage() {
           skills: skills.map((skill) => skill.name),
         })}
       />
-      <GlassShardsCanvas />
+      <CommitLogCanvas />
       <SiteNav githubUrl={identity.githubUrl} />
       <main>
         <HeroSection />

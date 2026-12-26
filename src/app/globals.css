@@ -635,6 +635,17 @@ h3 {
   );
 }
 
+/* A 3D scene fades in once it can be drawn. */
+.scene-arrive {
+  animation: scene-arrive 1.2s ease-out both;
+}
+
+@keyframes scene-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Thermal rail — recency is warmth: the line cools from ember at the
    top (now) through plasma down to ice (earlier) */
 .thermal-rail {
