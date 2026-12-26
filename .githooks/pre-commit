@@ -1,0 +1,27 @@
+#!/bin/sh
+# Blocks a commit that does not lint, type check or build.
+# Active after `pnpm install` (see the "prepare" script in package.json).
+
+# Only documentation staged: nothing to check.
+git diff --cached --name-only | grep -qvE '\.md$' || exit 0
+
+# The checks read the files on disk, so those must be what is being committed.
+if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "pre-commit: there are unstaged or new files. The checks would test something else than this commit."
+  echo "Stage them, or set them aside with: git stash push --keep-index --include-untracked"
+  exit 1
+fi
+
+pnpm lint || {
+  echo "pre-commit: lint failed, nothing was committed."
+  exit 1
+}
+
+# `next build` type checks and prerenders every page.
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+if ! pnpm build >"$log" 2>&1; then
+  tail -n 40 "$log"
+  echo "pre-commit: build failed, nothing was committed."
+  exit 1
+fi
