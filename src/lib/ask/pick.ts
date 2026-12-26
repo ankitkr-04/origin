@@ -4,7 +4,7 @@ const PICKED = 8;
 
 /** Words that say nothing about the subject of a question. */
 const FILLER = new Set(
-  "a about an and ankit any are as at be been build built can come could did do does done ever for from get give good has have he her hers him his how i in is it its kind know known like made make me more most much my of on one or our out please project say she should show some tell than that the their them then there these they thing this to use used using want was we were what when where which who whom why will with work worked working would you your"
+  "a about an and ankit any are best as at be been build built can come could did do does done ever for from get give good has have he her hers him his how i in is it its kind know known like made make me more most much my of on one or our out please project say she should show some tell than that the their them then there these they thing this to use used using want was we were what when where which who whom why will with work worked working would you your"
     .split(" ")
     .map(stem),
 );
@@ -14,6 +14,9 @@ const SAME: Record<string, string> = {
   psql: "postgresql",
   cv: "resume",
   mail: "email",
+  phone: "contact",
+  call: "contact",
+  reach: "contact",
   hiring: "hire",
   company: "job",
   employer: "job",

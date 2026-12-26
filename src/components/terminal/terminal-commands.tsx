@@ -28,7 +28,7 @@ const COMMANDS = [
   ["cat about.txt", "View bio"],
   ["ls projects/", "List flagship projects"],
   ["open <project>", "Open a case study"],
-  ["ask <question>", "Ask about Ankit's work"],
+  ["ask <question>", "Ask about Ankit's work (worded by Google Gemini)"],
   ["resume <role>", `Download a resume (${RESUMES.join(", ")})`],
   ["lessons", "What I got wrong"],
   ["grep <term>", "Search projects and skills"],

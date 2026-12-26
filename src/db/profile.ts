@@ -94,7 +94,8 @@ export async function getEducation(): Promise<
   };
 }
 
-export async function getAchievementStats(): Promise<
+/** The stats as stored, without asking Codeforces for the newest rating. */
+export async function getStoredStats(): Promise<
   import("@/types/content").AchievementStat[]
 > {
   "use cache";
@@ -104,11 +105,20 @@ export async function getAchievementStats(): Promise<
     .select()
     .from(achievementStats)
     .orderBy(asc(achievementStats.sortOrder));
-  const results = rows.map((row) => ({
+  return rows.map((row) => ({
     value: row.value,
     label: row.label,
     detail: row.detail ?? undefined,
   }));
+}
+
+export async function getAchievementStats(): Promise<
+  import("@/types/content").AchievementStat[]
+> {
+  "use cache";
+  cacheTag(CACHE_TAGS.profile);
+  cacheLife(CONTENT_CACHE_LIFE);
+  const results = await getStoredStats();
 
   const cfIndex = results.findIndex((s) =>
     s.label.toLowerCase().includes("codeforces"),
