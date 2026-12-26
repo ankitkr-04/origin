@@ -43,8 +43,7 @@ The system uses three fonts: **Archivo** for display and headings, **Geist** for
 - **Terminal window:** Igniting open creates a warm inner flare that settles into a frost border. Closing freezes it shut in 240ms.
 - **Buttons:** The primary **Ignite** button features a dark ember core that blooms warmth on hover. Clicking triggers a quick "fire" shockwave with sparks. The secondary **Frost** button casts an "ice" shockwave with crystal sparks.
 - **Links:** Inline links feature a melt-underline interaction.
-
-- **Endless motion:** Pulsing dots stop after a few seconds. With reduced motion, one rule in `globals.css` switches every CSS animation off.
+- **Endless motion:** Pulsing dots stop after a few seconds. A scene that goes on by itself beside text needs a pause control: small and quiet, but visible without hover, because phones have none. With reduced motion, one rule in `globals.css` switches every CSS animation off.
 
 ## Readability
 
