@@ -1,6 +1,7 @@
+import { PALETTE, TRAIL } from "@/components/scenes/thermal-shaders";
+
 /**
- * Shaders of the home scene. All movement is calculated here from one clock, so
- * the processor does nothing for each block or stream.
+ * Shaders of the home scene.
  *
  * The log is one spiral. A block's age is its distance along the spiral, so the
  * whole log moves on by one place with every commit and keeps its order.
@@ -14,8 +15,8 @@ export const LOG = {
   pitch: 0.36,
   /** Between two blocks along the spiral. */
   spacing: 0.15,
-  /** Where the commit point sits on the rim, in radians. */
-  headAngle: 0.62,
+  /** Where the commit point sits on the rim, in radians: at the top. */
+  headAngle: Math.PI / 2,
 } as const;
 
 /** How much closer to the centre the spiral gets with each radian. */
@@ -27,25 +28,8 @@ export const LOG_BLOCKS = Math.floor(
 
 const glsl = (value: number) => value.toFixed(5);
 
-const COMMON = /* glsl */ `
-  const vec3 WHITE = vec3(1.0, 0.95, 0.86);
-  const vec3 FLAME = vec3(1.0, 0.706, 0.329);
-  const vec3 EMBER = vec3(1.0, 0.42, 0.239);
-  const vec3 PLASMA = vec3(0.753, 0.518, 0.988);
-  const vec3 ICE = vec3(0.49, 0.827, 0.988);
-
-  float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-
-  /** 1 is just written, 0 is long stored. */
-  vec3 heatColor(float heat) {
-    vec3 color = mix(ICE * vec3(0.32, 0.5, 0.72), PLASMA * 0.85, smoothstep(0.03, 0.36, heat));
-    color = mix(color, EMBER, smoothstep(0.34, 0.66, heat));
-    return mix(color, FLAME, smoothstep(0.74, 1.0, heat));
-  }
-`;
-
 export const blockVertex = /* glsl */ `
-  ${COMMON}
+  ${PALETTE}
   attribute float slot;
   uniform float commits;
   uniform vec3 head;
@@ -75,7 +59,7 @@ export const blockVertex = /* glsl */ `
 
     vec3 size = vec3(${glsl(LOG.pitch * 0.62)}, ${glsl(LOG.spacing * 0.7)}, height) * landed * gap * leaving;
     vec3 local = position * size;
-    vec3 place = centre + vec3(outward * local.x + along * local.y, local.z + (1.0 - landed) * 0.9);
+    vec3 place = centre + vec3(outward * local.x + along * local.y, local.z);
 
     vec3 side = normalize(vec3(outward * normal.x + along * normal.y, normal.z));
     vec3 toHead = head + vec3(0.0, 0.0, 0.7) - place;
@@ -93,93 +77,43 @@ export const blockVertex = /* glsl */ `
   }
 `;
 
-export const blockFragment = /* glsl */ `
-  varying vec3 vColor;
-  void main() { gl_FragColor = vec4(vColor, 1.0); }
-`;
-
 export const streamVertex = /* glsl */ `
-  ${COMMON}
+  ${PALETTE}
+  ${TRAIL}
   attribute vec4 seed;
   uniform float time;
   uniform vec3 head;
-  uniform vec2 viewport;
   varying vec3 vColor;
-  varying float vSide;
   varying float vAlpha;
 
-  /** The way of one request, from anywhere to the commit point. */
+  /** The way of one request. They come from one side and flow into the log. */
   vec3 way(float t, float lost) {
-    float angle = seed.x * 6.2832;
-    float far = 7.0 + seed.y * 7.0;
-    vec3 from = vec3(cos(angle) * far, sin(angle) * far * 0.8, mix(-3.0, 6.0, seed.z));
-    vec3 before = vec3(sin(${glsl(LOG.headAngle)}), -cos(${glsl(LOG.headAngle)}), 0.35);
-    vec3 bendA = mix(from, head, 0.45) + (vec3(seed.y, seed.z, seed.x) - 0.5) * 6.0;
-    vec3 bendB = head + before * (1.4 + seed.y * 2.2) + (vec3(seed.z, seed.x, seed.y) - 0.5) * 1.6;
+    float angle = mix(-0.12, 1.75, seed.x);
+    float far = 6.0 + seed.y * 8.0;
+    vec3 from = head + vec3(cos(angle) * far, sin(angle) * far * 0.75, mix(-2.5, 4.5, seed.z));
+    vec3 bendA = mix(from, head, 0.5) + vec3(1.0, 0.0, 0.0) * far * 0.12;
+    vec3 bendB = head + vec3(2.0 + seed.y, 0.25 * angle, (seed.z - 0.5) * 0.5);
     float r = 1.0 - t;
     vec3 p = from * r * r * r + bendA * 3.0 * r * r * t + bendB * 3.0 * r * t * t + head * t * t * t;
-    p += sin(vec3(5.0, 6.0, 4.0) * t + seed.xyz * 20.0 + time * 0.4) * 0.35 * r * t * 4.0;
+    p += sin(vec3(5.0, 6.0, 4.0) * t + seed.xyz * 20.0 + time * 0.4) * 0.3 * r * r * t * 4.0;
     // Only one can win a place. The others turn away before they reach it.
-    vec3 away = normalize(vec3(0.75, -0.2 + seed.z, 0.6 - seed.y));
-    return p + away * lost * pow(smoothstep(0.62, 1.0, t), 1.6) * 3.2;
+    vec3 away = vec3(-0.25, 0.8, 0.5 - seed.y * 0.6);
+    return p + away * lost * pow(smoothstep(0.6, 1.0, t), 1.6) * 2.4;
   }
 
   void main() {
     float period = 3.2 + seed.z * 3.6;
     float progress = fract(time / period + seed.w * 7.13) * 1.22;
-    float lost = step(0.66, fract(seed.w * 31.7));
-    float length = 0.09 + seed.y * 0.13;
-    float t = clamp(progress - position.x * length, 0.0, 1.0);
+    float lost = step(0.72, fract(seed.w * 31.7));
+    float t = clamp(progress - position.x * (0.09 + seed.y * 0.13), 0.0, 1.0);
     t = mix(t, t * t, 0.55);
 
-    vec4 here = projectionMatrix * modelViewMatrix * vec4(way(t, lost), 1.0);
-    vec4 next = projectionMatrix * modelViewMatrix * vec4(way(t + 0.004, lost), 1.0);
-    vec2 course = (next.xy / next.w - here.xy / here.w) * viewport;
-    vec2 across = normalize(vec2(-course.y, course.x) + 1e-5);
-    float width = (1.0 + seed.x * 1.6) * (1.0 - position.x * 0.8) * 18.0 / here.w;
-    here.xy += across * position.y * width / viewport * 2.0 * here.w;
-    gl_Position = here;
+    gl_Position = trail(way(t, lost), way(t + 0.004, lost), 1.0 + seed.x * 1.6);
 
-    vColor = mix(mix(EMBER, FLAME, seed.y), vec3(1.0, 0.36, 0.5), step(0.8, seed.x));
+    vColor = mix(mix(EMBER, FLAME, seed.y), vec3(1.0, 0.36, 0.5), step(0.8, seed.z));
     vColor = mix(vColor, ICE * 0.55, lost * smoothstep(0.55, 0.85, t));
-    vSide = position.y;
     vAlpha = (1.0 - position.x) * smoothstep(0.02, 0.3, t);
     vAlpha *= 1.0 - smoothstep(mix(0.995, 0.8, lost), 1.0, t);
-    vAlpha *= smoothstep(3.0, 7.0, here.w) * 0.85;
-  }
-`;
-
-export const streamFragment = /* glsl */ `
-  varying vec3 vColor;
-  varying float vSide;
-  varying float vAlpha;
-  void main() {
-    float core = 1.0 - abs(vSide);
-    gl_FragColor = vec4(vColor * core * core * vAlpha, 1.0);
-  }
-`;
-
-/** The glow of the commit point. It always faces the visitor. */
-export const glowVertex = /* glsl */ `
-  uniform float size;
-  varying vec2 vAt;
-  void main() {
-    vAt = position.xy;
-    vec4 centre = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-    gl_Position = projectionMatrix * (centre + vec4(position.xy * size, 0.6, 0.0));
-  }
-`;
-
-export const glowFragment = /* glsl */ `
-  uniform float commits;
-  varying vec2 vAt;
-  void main() {
-    float d = length(vAt);
-    float beat = 0.8 + 0.35 * exp(-fract(commits) * 4.0);
-    float edge = 1.0 - smoothstep(0.55, 1.0, d);
-    vec3 color = vec3(1.0, 0.92, 0.8) * exp(-d * d * 520.0) * 1.5;
-    color += vec3(1.0, 0.62, 0.28) * exp(-d * 15.0) * 0.8;
-    color += vec3(1.0, 0.36, 0.2) * exp(-d * 5.0) * 0.32;
-    gl_FragColor = vec4(color * beat * edge, 1.0);
+    vAlpha *= smoothstep(3.0, 7.0, gl_Position.w) * 0.85;
   }
 `;

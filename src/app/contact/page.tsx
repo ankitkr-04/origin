@@ -2,8 +2,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
-import { GlobalCanvas } from "@/components/scenes/global-canvas";
-import { StrataCanvas } from "@/components/scenes/strata-canvas";
+import { SignalGlobeCanvas } from "@/components/scenes/thermal-canvas";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { getIdentity, getSocialLinks } from "@/db/identity";
@@ -24,22 +23,24 @@ export default async function ContactPage() {
 
   return (
     <>
-      <GlobalCanvas />
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="relative flex min-h-svh flex-col pt-14">
         <div
           className="hero-glow fixed inset-0 pointer-events-none"
           aria-hidden
         />
-        <div className="fixed inset-0 md:left-2/5" aria-hidden>
-          <StrataCanvas />
+        <div
+          className="pointer-events-none fixed inset-x-0 top-0 h-svh md:left-2/5"
+          aria-hidden
+        >
+          <SignalGlobeCanvas />
         </div>
         <div
           className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/40 to-void/30 md:hidden"
           aria-hidden
         />
         <div
-          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/85 via-70% to-void/20 md:block lg:via-void/60 lg:to-transparent"
+          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/80 via-65% to-transparent md:block lg:via-void/50 lg:via-52% lg:to-68%"
           aria-hidden
         />
 
@@ -99,10 +100,10 @@ export default async function ContactPage() {
           aria-hidden
         >
           <span className="font-mono text-xs tracking-[0.28em] text-ice uppercase">
-            θ / thermal core
+            θ / signal
           </span>
           <span className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
-            ice ⇄ ember
+            India → anywhere
           </span>
         </div>
       </main>
