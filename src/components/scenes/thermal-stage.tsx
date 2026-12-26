@@ -127,6 +127,8 @@ export function ThermalStage({
         frameloop={
           !animate || resting ? "demand" : visible ? "always" : "never"
         }
+        // The scenes never ask where the canvas is, so scrolling costs nothing.
+        resize={{ scroll: false }}
         dpr={lowDetail ? 1 : [1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         camera={{ fov: FIELD_OF_VIEW, position: [0, 0, CAMERA_DISTANCE] }}
