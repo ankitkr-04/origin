@@ -2,6 +2,10 @@
 # Blocks a commit that does not lint, type check or build.
 # Active after `pnpm install` (see the "prepare" script in package.json).
 
+# The maintainer's local checks, if this clone has them: no private files, no secrets.
+kit="$(git rev-parse --git-common-dir)/kit/tool/bin/kit"
+[ ! -f "$kit" ] || python3 "$kit" git-hook pre-commit "$@" || exit 1
+
 # Only documentation staged: nothing to check.
 git diff --cached --name-only | grep -qvE '\.md$' || exit 0
 
