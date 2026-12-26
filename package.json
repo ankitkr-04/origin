@@ -9,6 +9,7 @@
     "lint": "biome check",
     "format": "biome format --write",
     "test": "tsx --test \"src/**/*.test.ts\"",
+    "test:browser": "playwright test",
     "seed": "tsx scripts/seed.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },
@@ -25,7 +26,9 @@
     "three": "~0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.12",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
