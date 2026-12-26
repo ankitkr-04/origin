@@ -16,7 +16,7 @@ export async function FeaturedWorkSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="001"
+          index="002"
           label="Selected work"
           title="Systems built from first principles"
         />

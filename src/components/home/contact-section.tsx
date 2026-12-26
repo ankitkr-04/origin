@@ -7,7 +7,7 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl px-5 text-center md:px-8">
         <Reveal>
           <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
-            003 / Next
+            004 / Next
           </p>
         </Reveal>
         <Reveal delay={100}>

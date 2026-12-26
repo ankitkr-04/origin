@@ -12,7 +12,7 @@ export async function AchievementsSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="002"
+          index="003"
           label="Achievements"
           title="Numbers that can be checked"
         />
