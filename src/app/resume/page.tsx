@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
-import { FeaturedResume } from "@/components/ui/featured-resume";
-import { ResumeTimeline } from "@/components/ui/resume-timeline";
+import { ResumeCard } from "@/components/ui/resume-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getIdentity } from "@/db/identity";
 import { getResumes } from "@/db/resume";
@@ -10,14 +9,12 @@ import { ResumeNotifier } from "./resume-notifier";
 
 export const metadata = {
   title: "Resume",
-  description: "Archive of previous resume versions and specialized focuses.",
+  description:
+    "Full-stack, backend, AI and C++ resumes. Pick the one that fits the role.",
 };
 
 export default async function ResumePage() {
   const [resumes, identity] = await Promise.all([getResumes(), getIdentity()]);
-
-  const currentResume = resumes.find((r) => r.isCurrent);
-  const archivedResumes = resumes.filter((r) => !r.isCurrent);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -33,14 +30,16 @@ export default async function ResumePage() {
               as="h1"
               index="001"
               label="Resume"
-              title="Version History"
-              readout="θ IMMUTABLE RECORD"
+              title="Pick the one that fits the role"
             />
 
-            <div className="mt-12">
-              {currentResume && <FeaturedResume resume={currentResume} />}
-              <ResumeTimeline resumesList={archivedResumes} />
-            </div>
+            <ul className="mt-12 grid gap-5 md:grid-cols-2">
+              {resumes.map((resume) => (
+                <li key={resume.fileUrl}>
+                  <ResumeCard resume={resume} />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>
