@@ -23,7 +23,7 @@ const REAL_TEST = `-- the real test: five requests for one seat, on real Postgre
  * Two people tap the same seat. The visitor switches the protections of
  * TicketLedger off and sees what they were for.
  */
-export function RaceLab({ wide = false }: { wide?: boolean }) {
+export function RaceLab() {
   const [player, dispatch] = useReducer(movePlayer, undefined, () =>
     newPlayer(),
   );
@@ -52,71 +52,64 @@ export function RaceLab({ wide = false }: { wide?: boolean }) {
         />
       </div>
 
-      <div className={cn("grid", wide && "lg:grid-cols-[1.1fr_1fr]")}>
-        <div className="grid p-3 sm:p-4">
-          <RaceStage state={state ?? START} who={step?.who ?? null} />
+      <div className="p-3 sm:p-4">
+        <RaceStage state={state ?? START} who={step?.who ?? null} />
+      </div>
+
+      <div className="border-t border-line/60 p-4">
+        <div aria-live="polite" className="min-h-32 sm:min-h-24">
+          <p className="font-mono text-xs text-faint">
+            {ended
+              ? "Result"
+              : position === 0
+                ? "Before the race"
+                : `Step ${position} of ${run.steps.length}`}
+          </p>
+          <p
+            className={cn(
+              "mt-1.5 text-lg font-semibold",
+              ended && !run.verdict.good ? "text-red-400" : "text-polar",
+              ended && run.verdict.good && "text-flame",
+            )}
+          >
+            {title ?? "One seat left, and two people want it."}
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-mist">
+            {detail ??
+              "Play the race with the real rules first. Then switch one off and play it again."}
+          </p>
         </div>
 
-        <div
-          className={cn(
-            "flex flex-col border-t border-line/60 p-4",
-            wide && "lg:border-t-0 lg:border-l",
-          )}
-        >
-          <div aria-live="polite" className="min-h-32 sm:min-h-24">
-            <p className="font-mono text-xs text-faint">
-              {ended
-                ? "Result"
-                : position === 0
-                  ? "Before the race"
-                  : `Step ${position} of ${run.steps.length}`}
-            </p>
-            <p
-              className={cn(
-                "mt-1.5 text-lg font-semibold",
-                ended && !run.verdict.good ? "text-red-400" : "text-polar",
-                ended && run.verdict.good && "text-flame",
-              )}
-            >
-              {title ?? "One seat left, and two people want it."}
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-mist">
-              {detail ??
-                "Play the race with the real rules first. Then switch one off and play it again."}
-            </p>
-          </div>
+        <RaceSql
+          code={ended ? REAL_TEST : (step?.sql ?? "-- the SQL of each step")}
+          className="mt-4 min-h-60 rounded-lg border border-line/60 bg-void/60 p-3 sm:min-h-48"
+        />
 
-          <RaceSql
-            code={ended ? REAL_TEST : (step?.sql ?? "-- the SQL of each step")}
-            className="mt-4 min-h-60 rounded-lg border border-line/60 bg-void/60 p-3 sm:min-h-48"
-          />
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {reducedMotion ? null : (
-              <Button
-                variant="ignite"
-                onClick={() => dispatch({ type: playing ? "pause" : "play" })}
-              >
-                {playing ? "Pause" : ended ? "Play again" : "Play"}
-              </Button>
-            )}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {reducedMotion ? null : (
             <Button
-              variant="frost"
-              aria-disabled={ended}
-              className="aria-disabled:opacity-50"
-              onClick={() => dispatch({ type: "step" })}
+              variant="ignite"
+              onClick={() => dispatch({ type: playing ? "pause" : "play" })}
             >
-              Step
+              {playing ? "Pause" : ended ? "Play again" : "Play"}
             </Button>
-            <button
-              type="button"
-              aria-disabled={position === 0}
-              onClick={() => dispatch({ type: "reset" })}
-              className="min-h-11 cursor-pointer px-2 font-mono text-sm text-mist transition-colors hover:text-ember aria-disabled:opacity-50"
-            >
-              Reset
-            </button>
-          </div>
+          )}
+          <Button
+            variant="frost"
+            aria-disabled={ended}
+            className="aria-disabled:opacity-50"
+            onClick={() => dispatch({ type: "step" })}
+          >
+            Step
+          </Button>
+          <button
+            type="button"
+            aria-disabled={position === 0}
+            onClick={() => dispatch({ type: "reset" })}
+            className="min-h-11 cursor-pointer px-2 font-mono text-sm text-mist transition-colors hover:text-ember aria-disabled:opacity-50"
+          >
+            Reset
+          </button>
         </div>
       </div>
 
@@ -132,7 +125,7 @@ export function RaceLab({ wide = false }: { wide?: boolean }) {
           ConcurrencyIntegrationTest ↗
         </a>
       </figcaption>
-      {wide ? null : <RaceText run={run} />}
+      <RaceText run={run} />
     </figure>
   );
 }

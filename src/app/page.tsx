@@ -2,7 +2,6 @@ import { AchievementsSection } from "@/components/home/achievements-section";
 import { ContactSection } from "@/components/home/contact-section";
 import { FeaturedWorkSection } from "@/components/home/featured-work-section";
 import { HeroSection } from "@/components/home/hero-section";
-import { RaceSection } from "@/components/home/race-section";
 import { WritingSection } from "@/components/home/writing-section";
 import { JsonLd } from "@/components/layout/json-ld";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -34,7 +33,6 @@ export default async function HomePage() {
       <SiteNav githubUrl={identity.githubUrl} />
       <main>
         <HeroSection />
-        <RaceSection />
         <FeaturedWorkSection />
         <WritingSection />
         <AchievementsSection />

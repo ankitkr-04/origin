@@ -20,7 +20,7 @@ export async function WritingSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="004"
+          index="003"
           label="Writing"
           title="Notes from building it"
         />

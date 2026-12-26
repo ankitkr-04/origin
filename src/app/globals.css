@@ -602,11 +602,11 @@ h3 {
 
 @media (width >= 64rem) {
   .text-scrim::before {
-    inset: -3rem -4rem;
+    inset: -6rem -4rem -3rem;
     background: linear-gradient(
       180deg,
       transparent,
-      color-mix(in srgb, var(--color-void) 65%, transparent) 9%,
+      color-mix(in srgb, var(--color-void) 65%, transparent) 5.5rem,
       color-mix(in srgb, var(--color-void) 80%, transparent) 55% 90%,
       transparent
     );
@@ -614,12 +614,15 @@ h3 {
   }
 }
 
-/* The same for a whole section of text */
+/* The same for a whole section of text. It fades at both ends: a band that
+   stops suddenly shows as a straight line across the scene. */
 .text-scrim-section {
   background: linear-gradient(
     180deg,
     transparent,
     color-mix(in srgb, var(--color-void) 82%, transparent) 5rem
+      calc(100% - 7rem),
+    transparent
   );
 }
 
