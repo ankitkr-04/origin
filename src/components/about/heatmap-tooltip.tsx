@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { describeDay } from "@/lib/heatmap";
 
 const MARGIN = 8; // px to the edge of the window
 
@@ -32,7 +33,7 @@ export function HeatmapTooltip({ children }: { children: React.ReactNode }) {
         hide();
         return;
       }
-      tooltip.textContent = `${count} ${count === "1" ? "contribution" : "contributions"} on ${date}`;
+      tooltip.textContent = describeDay({ date, count: Number(count) });
       const square = day.getBoundingClientRect();
       const half = tooltip.offsetWidth / 2;
       const center = square.left + square.width / 2;

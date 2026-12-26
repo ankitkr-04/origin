@@ -9,6 +9,18 @@ export type HeatmapMonth = {
   weeks: (HeatmapDay | null)[][];
 };
 
+/** The highest count of each level, from cold to hot. */
+const LEVEL_UP_TO = [0, 2, 5, 10, Number.POSITIVE_INFINITY];
+
+/** 0 for a day without contributions, up to 4 for the busiest. */
+export function heatLevel(count: number): number {
+  return LEVEL_UP_TO.findIndex((upTo) => count <= upTo);
+}
+
+export function describeDay({ count, date }: HeatmapDay): string {
+  return `${count} ${count === 1 ? "contribution" : "contributions"} on ${date}`;
+}
+
 const monthName = new Intl.DateTimeFormat("en-US", {
   month: "short",
   timeZone: "UTC",
