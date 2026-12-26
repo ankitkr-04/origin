@@ -1,9 +1,9 @@
 /**
  * Writes scripts/seed-data.ts to the database in one transaction.
  *
- *   pnpm seed --diff   show what would change, write nothing
- *   pnpm seed          write to a development database (name ends in _dev)
- *   pnpm seed --live   write to the live database
+ *   pnpm seed                 write to the development database in .env
+ *   pnpm seed --live          write to the live database in .env.production
+ *   add --diff to either      show what would change, write nothing
  *
  * Only what differs is written, so `updated_at` (used by the sitemap) moves
  * only for content that really changed.
@@ -12,11 +12,10 @@ import { isDeepStrictEqual } from "node:util";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { PgTable } from "drizzle-orm/pg-core";
 
-process.loadEnvFile(".env");
+const flags = new Set(process.argv.slice(2));
+process.loadEnvFile(flags.has("--live") ? ".env.production" : ".env");
 
 type Row = Record<string, unknown>;
-
-const flags = new Set(process.argv.slice(2));
 
 /** Compares only the fields the seed sets; the database adds ids and dates. */
 function sameFields(current: Row, wanted: Row): boolean {
@@ -49,9 +48,9 @@ function printChange(name: string, current?: Row, wanted?: Row) {
 async function main() {
   const database = new URL(process.env.DATABASE_URL ?? "").pathname.slice(1);
   const writes = !flags.has("--diff");
-  if (writes && !database.endsWith("_dev") && !flags.has("--live")) {
+  if (database.endsWith("_dev") === flags.has("--live")) {
     throw new Error(
-      `"${database}" is not a development database. Look at \`pnpm seed --diff\` first, then add --live.`,
+      `"${database}" does not fit. The database in .env must end in _dev; the one in .env.production is used with --live.`,
     );
   }
 

@@ -39,7 +39,9 @@ Use these pnpm commands for development and production tasks:
 | `pnpm start` | Serve the production application |
 | `pnpm lint` | Check code with Biome |
 | `pnpm format` | Format code with Biome |
-| `pnpm seed` | Seed the database |
+| `pnpm seed --diff` | Show how `scripts/seed-data.ts` differs from the development database |
+| `pnpm seed` | Write the content to the development database in `.env` |
+| `pnpm seed --live` | Write it to the live database in `.env.production` (`--diff` works here too) |
 
 ## Documentation
 
