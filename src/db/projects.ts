@@ -18,7 +18,9 @@ function toProject(row: ProjectRow): Project {
     summary: row.summary,
     story: row.story,
     highlights: row.highlights,
-    metrics: row.metrics,
+    numbers: row.numbers,
+    hardCases: row.hardCases,
+    limits: row.limits,
     repoUrl: row.repoUrl,
     demoUrl: row.demoUrl ?? undefined,
   };

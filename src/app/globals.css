@@ -781,6 +781,25 @@ h3 {
   }
 }
 
+/* Proof of a number: opens below its chip. The button is the anchor; browsers
+   without anchor positioning show it in the middle of the window. */
+.receipt {
+  position-try-fallbacks: flip-block;
+}
+
+.receipt::backdrop {
+  background: transparent;
+}
+
+@supports (position-area: block-end) {
+  .receipt {
+    inset: auto;
+    margin: 0.5rem 0;
+    position-area: block-end span-inline-end;
+    justify-self: anchor-center;
+  }
+}
+
 /* Project modal (intercepted route) — ignites open, freezes shut.
    The backdrop crystallizes (blur ramps in like frost on glass); the
    panel strikes like a match: a warm inner flare that settles into the

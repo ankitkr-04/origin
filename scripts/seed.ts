@@ -1,5 +1,5 @@
 /**
- * Writes scripts/seed-data.ts to the database in one transaction.
+ * Writes scripts/seed-data.ts (and the files it exports from) to the database in one transaction.
  *
  *   pnpm seed                 write to the development database in .env
  *   pnpm seed --live          write to the live database in .env.production
@@ -134,6 +134,8 @@ async function main() {
   await replace(schema.socialLinks, "social links", ordered(seed.socialLinks));
   await replace(schema.skills, "skills", ordered(seed.skills));
   await replace(schema.resumes, "resumes", seed.resumes);
+  await replace(schema.lessons, "lessons", ordered(seed.lessons));
+  await replace(schema.articles, "articles", seed.articles);
 
   const [first, ...others] = statements;
   if (!first) return console.log(`"${database}" is up to date.`);
