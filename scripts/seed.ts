@@ -1,114 +1,146 @@
 /**
- * Idempotent content seed: upserts projects by slug, refreshes the small
- * profile tables. Run with `pnpm seed`.
+ * Writes scripts/seed-data.ts to the database in one transaction.
+ *
+ *   pnpm seed --diff   show what would change, write nothing
+ *   pnpm seed          write to a development database (name ends in _dev)
+ *   pnpm seed --live   write to the live database
+ *
+ * Only what differs is written, so `updated_at` (used by the sitemap) moves
+ * only for content that really changed.
  */
+import { isDeepStrictEqual } from "node:util";
+import type { BatchItem } from "drizzle-orm/batch";
+import type { PgTable } from "drizzle-orm/pg-core";
+
 process.loadEnvFile(".env");
 
+type Row = Record<string, unknown>;
+
+const flags = new Set(process.argv.slice(2));
+
+/** Compares only the fields the seed sets; the database adds ids and dates. */
+function sameFields(current: Row, wanted: Row): boolean {
+  return Object.entries(wanted).every(([key, value]) =>
+    isDeepStrictEqual(current[key], value),
+  );
+}
+
+function sameRows(current: Row[], wanted: Row[]): boolean {
+  return (
+    current.length === wanted.length &&
+    wanted.every((row) => current.some((other) => sameFields(other, row)))
+  );
+}
+
+const show = (value: unknown) => JSON.stringify(value) ?? "nothing";
+
+/** Prints each changed field; a missing side means the row is new or gone. */
+function printChange(name: string, current?: Row, wanted?: Row) {
+  if (!current) return console.log(`+ ${name}\n    ${show(wanted)}`);
+  if (!wanted) return console.log(`- ${name}\n    ${show(current)}`);
+  console.log(`~ ${name}`);
+  for (const [key, value] of Object.entries(wanted)) {
+    if (isDeepStrictEqual(current[key], value)) continue;
+    console.log(`    ${key}\n      - ${show(current[key])}`);
+    console.log(`      + ${show(value)}`);
+  }
+}
+
 async function main() {
+  const database = new URL(process.env.DATABASE_URL ?? "").pathname.slice(1);
+  const writes = !flags.has("--diff");
+  if (writes && !database.endsWith("_dev") && !flags.has("--live")) {
+    throw new Error(
+      `"${database}" is not a development database. Look at \`pnpm seed --diff\` first, then add --live.`,
+    );
+  }
+
+  const { eq } = await import("drizzle-orm");
   const { db } = await import("@/db");
   const schema = await import("@/db/schema");
   const seed = await import("./seed-data");
 
-  for (const [i, project] of seed.projects.entries()) {
-    const { slug, demoUrl, ...rest } = project;
-    const values = { slug, ...rest, demoUrl: demoUrl ?? null, sortOrder: i };
-    const { slug: _slug, ...update } = values;
-    await db
-      .insert(schema.projects)
-      .values(values)
-      .onConflictDoUpdate({
-        target: schema.projects.slug,
-        set: { ...update, updatedAt: new Date() },
-      });
+  const ordered = <T extends object>(rows: T[]) =>
+    rows.map((row, sortOrder) => ({ ...row, sortOrder }));
+  const { education: _education, ...identity } = seed.identity;
+
+  const statements: BatchItem<"pg">[] = [];
+
+  const projects = ordered(seed.projects).map((project) => ({
+    ...project,
+    demoUrl: project.demoUrl ?? null,
+  }));
+  const storedProjects = await db.select().from(schema.projects);
+  for (const project of projects) {
+    const stored = storedProjects.find((row) => row.slug === project.slug);
+    if (stored && sameFields(stored, project)) continue;
+    printChange(`project ${project.slug}`, stored, project);
+    statements.push(
+      db
+        .insert(schema.projects)
+        .values(project)
+        .onConflictDoUpdate({
+          target: schema.projects.slug,
+          set: { ...project, updatedAt: new Date() },
+        }),
+    );
+  }
+  for (const stored of storedProjects) {
+    if (projects.some((project) => project.slug === stored.slug)) continue;
+    printChange(`project ${stored.slug}`, stored);
+    statements.push(
+      db.delete(schema.projects).where(eq(schema.projects.slug, stored.slug)),
+    );
   }
 
-  await db.delete(schema.achievements);
-  await db.insert(schema.achievements).values(
-    seed.achievements.map((achievement, i) => ({
-      ...achievement,
-      sortOrder: i,
-    })),
+  // Small tables without a natural key: replaced as a whole when they differ.
+  async function replace<T extends PgTable>(
+    table: T,
+    name: string,
+    rows: T["$inferInsert"][],
+  ) {
+    const stored: Row[] = await db.select().from(table as PgTable);
+    if (sameRows(stored, rows)) return;
+    for (const row of stored) {
+      if (!rows.some((wanted) => sameFields(row, wanted))) {
+        printChange(name, row);
+      }
+    }
+    for (const row of rows) {
+      if (!stored.some((current) => sameFields(current, row))) {
+        printChange(name, undefined, row);
+      }
+    }
+    statements.push(db.delete(table), db.insert(table).values(rows));
+  }
+
+  await replace(schema.identity, "identity", [identity]);
+  await replace(
+    schema.achievements,
+    "achievements",
+    ordered(seed.achievements),
   );
-
-  await db.delete(schema.experiences);
-  await db.insert(schema.experiences).values(
-    seed.experiences.map((experience, i) => ({
-      ...experience,
-      sortOrder: i,
-    })),
+  await replace(
+    schema.achievementStats,
+    "stats",
+    ordered(seed.achievementStats),
   );
-
-  await db.delete(schema.certifications);
-  await db
-    .insert(schema.certifications)
-    .values(seed.certifications.map((title, i) => ({ title, sortOrder: i })));
-
-  await db.delete(schema.identity);
-  await db.insert(schema.identity).values({
-    name: seed.identity.name,
-    headline: seed.identity.headline,
-    headlineParts: seed.identity.headlineParts,
-    positioning: seed.identity.positioning,
-    location: seed.identity.location,
-    email: seed.identity.email,
-    githubUrl: seed.identity.githubUrl,
-    githubHandle: seed.identity.githubHandle,
-    leetcodeHandle: seed.identity.leetcodeHandle,
-    codeforcesHandle: seed.identity.codeforcesHandle,
-    aboutNarrative: seed.identity.aboutNarrative,
-  });
-
-  await db.delete(schema.socialLinks);
-  await db.insert(schema.socialLinks).values(
-    seed.socialLinks.map((link, i) => ({
-      label: link.label,
-      href: link.href,
-      sortOrder: i,
-    })),
+  await replace(schema.experiences, "experiences", ordered(seed.experiences));
+  await replace(schema.educations, "education", ordered([seed.education]));
+  await replace(
+    schema.certifications,
+    "certifications",
+    ordered(seed.certifications.map((title) => ({ title }))),
   );
+  await replace(schema.socialLinks, "social links", ordered(seed.socialLinks));
+  await replace(schema.skills, "skills", ordered(seed.skills));
+  await replace(schema.resumes, "resumes", seed.resumes);
 
-  await db.delete(schema.achievementStats);
-  await db.insert(schema.achievementStats).values(
-    seed.achievementStats.map((stat, i) => ({
-      value: stat.value,
-      label: stat.label,
-      detail: stat.detail,
-      sortOrder: i,
-    })),
-  );
-
-  await db.delete(schema.educations);
-  await db.insert(schema.educations).values({
-    degree: seed.education.degree,
-    institution: seed.education.institution,
-    period: seed.education.period,
-    cgpa: seed.education.cgpa,
-    sortOrder: 0,
-  });
-
-  await db.delete(schema.resumes);
-  await db.insert(schema.resumes).values(
-    seed.resumes.map((resume) => ({
-      label: resume.label,
-      fileUrl: resume.fileUrl,
-      focusAreas: resume.focusAreas,
-      isCurrent: resume.isCurrent,
-      updatedAt: resume.updatedAt,
-    })),
-  );
-
-  await db.delete(schema.skills);
-  await db.insert(schema.skills).values(
-    seed.skills.map((skill, i) => ({
-      category: skill.category,
-      name: skill.name,
-      sortOrder: i,
-    })),
-  );
-
-  console.log(
-    `Seeded ${seed.projects.length} projects, ${seed.achievements.length} achievements, ${seed.experiences.length} experiences, ${seed.certifications.length} certifications, identity, ${seed.socialLinks.length} social links, ${seed.achievementStats.length} achievement stats, education, ${seed.resumes.length} resumes, and ${seed.skills.length} skills.`,
-  );
+  const [first, ...others] = statements;
+  if (!first) return console.log(`"${database}" is up to date.`);
+  if (!writes) return console.log(`\nNothing written to "${database}".`);
+  await db.batch([first, ...others]);
+  console.log(`\nWritten to "${database}".`);
 }
 
 main().catch((error) => {
