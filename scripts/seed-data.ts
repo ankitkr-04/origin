@@ -62,7 +62,7 @@ export const identity = {
   aboutNarrative: [
     "I like problems that only show up under pressure: two people buying the same seat, a payment that arrives too late, an AI answer that has to be checked before anyone reads it.",
     "Most days that means Java, Spring Boot and PostgreSQL, with React and Next.js on top. I also go lower when I want to know why something is slow, which is how I ended up writing a Redis-compatible server and a storage engine.",
-    "I learn by building the thing, measuring it, and writing down where I was wrong. Away from work I solve contest problems (Codeforces Expert) and play chess.",
+    "Then I measure it and write down where I was wrong. Away from work I solve contest problems (Codeforces Expert) and play chess.",
   ],
 };
 

@@ -8,21 +8,27 @@ type ProjectCaseProps = {
   index: number;
   /** "h2" where the page title is directly above the list. */
   as?: "h2" | "h3";
+  /** Everything below each other, for a column beside the forge. */
+  stacked?: boolean;
 };
 
-/** Wide editorial row for flagship projects — links into the case study. */
+/** A project with all its facts, as a wide row or stacked in a column. */
 export function ProjectCase({
   project,
   index,
   as: Heading = "h3",
+  stacked = false,
 }: ProjectCaseProps) {
   return (
     <Reveal>
-      <article className="group relative grid gap-8 border-t border-line/60 py-12 md:grid-cols-[1fr_1.4fr] md:py-16">
+      <article
+        className={`group relative grid gap-8 border-t border-line/60 py-12 md:py-16 ${stacked ? "" : "md:grid-cols-[1fr_1.4fr]"}`}
+      >
         <div>
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-xs text-faint">
               {String(index + 1).padStart(2, "0")}
+              {stacked ? ` · ${project.year}` : null}
             </span>
             {project.status === "active" ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-xs tracking-wider text-flame uppercase">
@@ -31,7 +37,9 @@ export function ProjectCase({
               </span>
             ) : null}
           </div>
-          <Heading className="mt-3 font-display text-[min(1.875rem,9vw)] max-md:leading-[1.2] font-bold tracking-tight md:text-4xl">
+          <Heading
+            className={`mt-3 font-display text-[min(1.875rem,9vw)] max-md:leading-[1.2] font-bold tracking-tight md:text-4xl ${stacked ? "lg:w-max lg:text-5xl" : ""}`}
+          >
             <Link
               href={`/projects/${project.slug}`}
               transitionTypes={["nav"]}
@@ -41,7 +49,9 @@ export function ProjectCase({
             </Link>
           </Heading>
           <p className="mt-2 font-mono text-xs text-mist">{project.stack}</p>
-          <p className="mt-4 text-lg text-balance text-polar/90">
+          <p
+            className={`mt-4 text-lg text-balance text-polar/90 ${stacked ? "lg:text-xl" : ""}`}
+          >
             {project.tagline}
           </p>
 
@@ -68,7 +78,7 @@ export function ProjectCase({
           </div>
         </div>
 
-        <div>
+        <div className={stacked ? "max-w-xl" : ""}>
           <p className="leading-relaxed text-mist">{project.summary}</p>
           <ul className="mt-6 space-y-3">
             {project.highlights.map((highlight) => (

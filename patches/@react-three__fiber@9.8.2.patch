@@ -1,0 +1,165 @@
+diff --git a/dist/events-0dab3c53.cjs.dev.js b/dist/events-0dab3c53.cjs.dev.js
+index 705fbd514d4207a07fb3c6c28e631903746d5789..bdb2127b2a85bd9f17f4bf7376a8d34f85756301 100644
+--- a/dist/events-0dab3c53.cjs.dev.js
++++ b/dist/events-0dab3c53.cjs.dev.js
+@@ -1229,7 +1229,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE__namespace.Clock(),
++      clock: new FrameClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',
+@@ -17900,3 +17900,41 @@ exports.useLoader = useLoader;
+ exports.useMutableCallback = useMutableCallback;
+ exports.useStore = useStore;
+ exports.useThree = useThree;
++
++// THREE.Clock is deprecated since r183. This has its interface and runs on THREE.Timer.
++class FrameClock {
++  constructor() {
++    this.timer = new THREE__namespace.Timer();
++    this.autoStart = true;
++    this.running = false;
++    this.startTime = 0;
++    this.oldTime = 0;
++    this.elapsedTime = 0;
++  }
++  start() {
++    this.timer.reset();
++    this.startTime = this.oldTime = performance.now();
++    this.elapsedTime = 0;
++    this.running = true;
++  }
++  stop() {
++    this.getElapsedTime();
++    this.running = false;
++    this.autoStart = false;
++  }
++  getElapsedTime() {
++    this.getDelta();
++    return this.elapsedTime;
++  }
++  getDelta() {
++    if (this.autoStart && !this.running) {
++      this.start();
++      return 0;
++    }
++    if (!this.running) return 0;
++    const delta = this.timer.update().getDelta();
++    this.oldTime = performance.now();
++    this.elapsedTime += delta;
++    return delta;
++  }
++}
+diff --git a/dist/events-98e95d43.cjs.prod.js b/dist/events-98e95d43.cjs.prod.js
+index c265e9e358f1fd6d7155216b013471ab445b9ce4..7e620110ebe714b93035144701d75d7a052768c2 100644
+--- a/dist/events-98e95d43.cjs.prod.js
++++ b/dist/events-98e95d43.cjs.prod.js
+@@ -1229,7 +1229,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE__namespace.Clock(),
++      clock: new FrameClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',
+@@ -9121,3 +9121,41 @@ exports.useLoader = useLoader;
+ exports.useMutableCallback = useMutableCallback;
+ exports.useStore = useStore;
+ exports.useThree = useThree;
++
++// THREE.Clock is deprecated since r183. This has its interface and runs on THREE.Timer.
++class FrameClock {
++  constructor() {
++    this.timer = new THREE__namespace.Timer();
++    this.autoStart = true;
++    this.running = false;
++    this.startTime = 0;
++    this.oldTime = 0;
++    this.elapsedTime = 0;
++  }
++  start() {
++    this.timer.reset();
++    this.startTime = this.oldTime = performance.now();
++    this.elapsedTime = 0;
++    this.running = true;
++  }
++  stop() {
++    this.getElapsedTime();
++    this.running = false;
++    this.autoStart = false;
++  }
++  getElapsedTime() {
++    this.getDelta();
++    return this.elapsedTime;
++  }
++  getDelta() {
++    if (this.autoStart && !this.running) {
++      this.start();
++      return 0;
++    }
++    if (!this.running) return 0;
++    const delta = this.timer.update().getDelta();
++    this.oldTime = performance.now();
++    this.elapsedTime += delta;
++    return delta;
++  }
++}
+diff --git a/dist/events-e51d7528.esm.js b/dist/events-e51d7528.esm.js
+index 6c801a280936890feb78c502a0bf47cd2b478e15..88cddcc4159998293eff0c99a0f0bc274493a202 100644
+--- a/dist/events-e51d7528.esm.js
++++ b/dist/events-e51d7528.esm.js
+@@ -1204,7 +1204,7 @@ const createStore = (invalidate, advance) => {
+       linear: false,
+       flat: false,
+       controls: null,
+-      clock: new THREE.Clock(),
++      clock: new FrameClock(),
+       pointer,
+       mouse: pointer,
+       frameloop: 'always',
+@@ -17841,3 +17841,41 @@ function createPointerEvents(store) {
+ }
+ 
+ export { useInstanceHandle as A, Block as B, useStore as C, useThree as D, ErrorBoundary as E, useFrame as F, useGraph as G, useLoader as H, _roots as _, useMutableCallback as a, useGate as b, useIsomorphicLayoutEffect as c, createRoot as d, extend as e, createPointerEvents as f, createEvents as g, flushGlobalEffects as h, isRef as i, addEffect as j, addAfterEffect as k, addTail as l, invalidate as m, advance as n, flushSync as o, unmountComponentAtNode as p, createPortal as q, reconciler as r, context as s, threeTypes as t, useBridge as u, applyProps as v, getRootState as w, dispose as x, act as y, buildGraph as z };
++
++// THREE.Clock is deprecated since r183. This has its interface and runs on THREE.Timer.
++class FrameClock {
++  constructor() {
++    this.timer = new THREE.Timer();
++    this.autoStart = true;
++    this.running = false;
++    this.startTime = 0;
++    this.oldTime = 0;
++    this.elapsedTime = 0;
++  }
++  start() {
++    this.timer.reset();
++    this.startTime = this.oldTime = performance.now();
++    this.elapsedTime = 0;
++    this.running = true;
++  }
++  stop() {
++    this.getElapsedTime();
++    this.running = false;
++    this.autoStart = false;
++  }
++  getElapsedTime() {
++    this.getDelta();
++    return this.elapsedTime;
++  }
++  getDelta() {
++    if (this.autoStart && !this.running) {
++      this.start();
++      return 0;
++    }
++    if (!this.running) return 0;
++    const delta = this.timer.update().getDelta();
++    this.oldTime = performance.now();
++    this.elapsedTime += delta;
++    return delta;
++  }
++}

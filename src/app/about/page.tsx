@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CodingStats } from "@/components/about/coding-stats";
 import { CpuSchematic } from "@/components/about/cpu-schematic";
+import { Credentials } from "@/components/about/credentials";
+import { Forge } from "@/components/about/forge";
 import { GithubHeatmap } from "@/components/about/github-heatmap";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
@@ -15,6 +17,7 @@ import {
   getExperiences,
   getSkills,
 } from "@/db/profile";
+import { getProjects } from "@/db/projects";
 import { getSystemMetrics } from "@/lib/metrics";
 
 export function generateMetadata(): Metadata {
@@ -30,16 +33,33 @@ const ABOUT_CONFIG = {
   experienceTitle: "Experience",
 };
 
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded border border-line/40 bg-abyss/40 px-4 py-3 font-mono">
+      <p className="text-xs tracking-[0.2em] text-faint uppercase">{label}</p>
+      <p className="mt-1 text-sm text-polar/90">{value}</p>
+    </div>
+  );
+}
+
 export default async function AboutPage() {
-  const [experiences, certifications, identity, education, skills, metrics] =
-    await Promise.all([
-      getExperiences(),
-      getCertifications(),
-      getIdentity(),
-      getEducation(),
-      getSkills(),
-      getSystemMetrics(),
-    ]);
+  const [
+    experiences,
+    certifications,
+    identity,
+    education,
+    skills,
+    metrics,
+    projects,
+  ] = await Promise.all([
+    getExperiences(),
+    getCertifications(),
+    getIdentity(),
+    getEducation(),
+    getSkills(),
+    getSystemMetrics(),
+    getProjects(),
+  ]);
 
   const githubStats = metrics.githubData;
 
@@ -47,57 +67,50 @@ export default async function AboutPage() {
     <>
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="pt-14">
-        <section className="relative py-16 md:py-24 overflow-hidden">
+        <section className="relative overflow-hidden py-12 md:py-16">
           <CpuSchematic />
 
           <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <SectionHeading
-              as="h1"
-              index="001"
-              label="About"
-              title={identity.name}
-            />
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr]">
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.12fr]">
               {/* No Reveal: the first text must not wait for scripts */}
-              <div className="hero-ignite space-y-5">
-                {identity.aboutNarrative.map((paragraph) => (
-                  <p
-                    key={paragraph}
-                    className="text-lg leading-relaxed text-mist"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-                <p>
-                  <Link
-                    href="/lessons"
-                    transitionTypes={["nav"]}
-                    className="inline-block py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
-                  >
-                    What I got wrong →
-                  </Link>
+              <div className="hero-ignite">
+                <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
+                  001 / About{" "}
+                  <span className="text-faint">· {identity.name}</span>
                 </p>
+                <h1 className="type-cool mt-6 text-[min(2.25rem,11vw)] leading-[1.06] text-balance md:text-5xl xl:text-6xl">
+                  I learn by <span className="type-molten">building</span> the
+                  thing.
+                </h1>
+                <div className="mt-7 space-y-5">
+                  {identity.aboutNarrative.map((paragraph) => (
+                    <p key={paragraph} className="leading-relaxed text-mist">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+                <Link
+                  href="/lessons"
+                  transitionTypes={["nav"]}
+                  className="mt-4 inline-block py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
+                >
+                  What I got wrong →
+                </Link>
               </div>
-              <Reveal delay={120}>
-                <dl className="space-y-4 rounded-lg border border-line/70 bg-abyss p-6 font-mono text-sm">
-                  <div>
-                    <dt className="text-xs tracking-[0.2em] text-faint uppercase">
-                      Location
-                    </dt>
-                    <dd className="mt-1 text-polar/90">{identity.location}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs tracking-[0.2em] text-faint uppercase">
-                      Focus
-                    </dt>
-                    <dd className="mt-1 text-polar/90">
-                      {ABOUT_CONFIG.focusAreas}
-                    </dd>
-                  </div>
-                </dl>
-                <CodingStats identity={identity} metrics={metrics} />
-              </Reveal>
+              <Forge
+                projects={projects.map(({ slug, name, tagline }) => ({
+                  slug,
+                  name,
+                  tagline,
+                }))}
+              />
             </div>
+
+            <Reveal className="mt-12 grid items-stretch gap-3 md:grid-cols-2 lg:grid-cols-4">
+              <Fact label="Location" value={identity.location} />
+              <Fact label="Focus" value={ABOUT_CONFIG.focusAreas} />
+              <CodingStats identity={identity} metrics={metrics} />
+            </Reveal>
 
             {githubStats && (
               <Reveal delay={250}>
@@ -185,54 +198,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="border-t border-line/60 bg-abyss/40 py-16 md:py-24">
-          <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <SectionHeading
-              index="004"
-              label="Education"
-              title="Credentials"
-              readout="θ IMMUTABLE RECORD"
-            />
-            <div className="grid gap-5 md:grid-cols-2">
-              <Reveal>
-                <div className="h-full rounded-lg border border-line/70 bg-abyss p-8">
-                  <p className="font-display text-xl font-semibold">
-                    {education.degree}
-                  </p>
-                  <p className="mt-2 text-sm text-mist">
-                    {education.institution}
-                  </p>
-                  <p className="mt-1 font-mono text-xs text-faint">
-                    {education.period}
-                  </p>
-                  <p className="mt-4 font-mono text-sm text-flame">
-                    CGPA {education.cgpa}
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={100}>
-                <div className="h-full rounded-lg border border-line/70 p-8">
-                  <p className="font-mono text-xs tracking-[0.25em] text-mist uppercase">
-                    Certifications
-                  </p>
-                  <ul className="mt-4 space-y-3">
-                    {certifications.map((certification) => (
-                      <li
-                        key={certification}
-                        className="flex gap-3 text-sm text-polar/80"
-                      >
-                        <span className="text-flame" aria-hidden>
-                          ✓
-                        </span>
-                        {certification}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <Credentials education={education} certifications={certifications} />
       </main>
       <SiteFooter />
     </>

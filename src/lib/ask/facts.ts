@@ -14,6 +14,8 @@ export interface Fact {
   text: string;
   label: string;
   href: string;
+  /** Belongs to a short introduction of Ankit. */
+  intro?: true;
 }
 
 export interface FactSource {
@@ -32,7 +34,20 @@ export function buildFacts(source: FactSource): Fact[] {
   const { identity } = source;
   const about = { label: "About", href: "/about" };
   const facts: Omit<Fact, "id">[] = [
-    { ...about, text: `Ankit: ${identity.positioning}` },
+    { ...about, intro: true, text: `Ankit: ${identity.positioning}` },
+    ...source.experiences.slice(0, 1).map((job) => ({
+      ...about,
+      intro: true as const,
+      text: `Present job, where Ankit works: ${job.role} at ${job.company}, ${job.period}.`,
+    })),
+    {
+      label: "Projects",
+      href: "/projects",
+      intro: true,
+      text: `Projects, what Ankit has built: ${source.projects
+        .map((p) => `${p.name}: ${p.tagline}`)
+        .join(" ")}`,
+    },
     { ...about, text: `Ankit is based in ${identity.location}.` },
     {
       label: "Contact",

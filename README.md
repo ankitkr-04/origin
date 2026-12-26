@@ -2,9 +2,11 @@
 
 The source of [ankitkr.dev](https://ankitkr.dev), the portfolio of Ankit Kumar, a full-stack engineer who works mostly on backends. It shows projects with their design decisions, experience, skills, resumes and live coding statistics.
 
-![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card, over a 3D scene of glass pieces](docs/home.webp)
+![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card. Sparks fly to one bright point above the card and leave it as a ring of blocks around the card, which cools from orange to blue](docs/home.webp)
 
 Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, `status` shows the running commit and how fast the database answers, and `ask <question>` answers questions about the work shown here. From a real terminal, `curl -L ankitkr.dev` prints a text card.
+
+On About and Projects, one heap of blocks is forged into a different piece for each project. About goes through six of them by itself. On Projects, scrolling drives it: the piece on the wheel belongs to the project you are reading.
 
 ## Built with
 
@@ -82,6 +84,8 @@ pnpm seed --live
 
 The script compares every row, writes only what differs, removes what is gone and does all of it in one transaction.
 
+A new project also needs its piece for the forge: a shape and a short note in [`src/lib/forge/more-works.ts`](src/lib/forge/more-works.ts). `pnpm test` fails until it has one.
+
 A running site refreshes its content about every 15 days. To show a change sooner, deploy again or mark one kind of content as old. Set `REVALIDATE_SECRET` in your shell to the value the site uses, then:
 
 ```bash
@@ -97,14 +101,15 @@ The first visit after that still gets the old page and starts the refresh; later
 - **A broken provider does not break the site.** GitHub, LeetCode and Codeforces can each fail alone. The page then hides that number, or shows an older value from the database or the rounded "300+" for solved problems.
 - **The model words, code decides.** For `ask`, code picks the facts from the database, a model puts them into a sentence, and code compares every number and name with those facts. If something does not match, the facts themselves are shown. Each visitor and each day has a limit.
 - **The race lab is a state machine.** The TicketLedger page replays two people booking one seat. All steps are calculated by plain, tested functions in [`src/lib/race-lab`](src/lib/race-lab); the interface only shows them.
-- **3D is never needed.** Every page works without WebGL. A scene that fails to load or crashes is replaced by a drawing or by nothing, and the text stays.
+- **3D is never needed.** Every page works without WebGL. A scene that fails to load or crashes is replaced by a drawing, a soft glow or nothing, and the text stays.
 - **The look follows one rule:** cold is the resting state, heat is attention. [The Thermal theme system](docs/theme-system.md) explains colours, type, motion and readability.
 
 ## Known limits
 
 - The tests run by hand. Only lint, type check and build run before each commit.
 - `ask` checks numbers and names, not meaning, so a wrong sentence made of the right words can pass.
-- The 3D scenes have no pause button, and the home scene still moves slowly when the visitor asks for reduced motion.
+- Only the 3D scene on About has a pause button. The scenes on Home and Contact keep moving unless the visitor asks for reduced motion.
+- `patches/` changes React Three Fiber 9.8.2, which still uses the deprecated `THREE.Clock`. An update of that package needs a new patch, or none once it no longer creates a `Clock`.
 - Tested in Chrome only. Firefox, Safari and screen readers have not been tried.
 
 Sources and licences of the fonts, icons and logos are in [`ASSETS.md`](ASSETS.md).

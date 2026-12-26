@@ -9,7 +9,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       exit={{ nav: "page-exit", default: "none" }}
       default="none"
     >
-      <div className="relative min-h-svh overflow-hidden">
+      <div className="relative min-h-svh overflow-clip">
         <Suspense fallback={null}>
           <PageCurtain />
         </Suspense>
