@@ -25,6 +25,8 @@ const TILT = 0.42;
 const TURN = -0.28;
 /** A finished, cooled work: what is shown without motion. */
 const COOLED = 7.5;
+/** A pause lets the work be finished: nobody wants to look at flying blocks. */
+const PAUSE_AT = 4.2;
 /** Without a next work, a small screen stops drawing after this. */
 const REST_AFTER = 9;
 
@@ -88,7 +90,7 @@ function Forge({
     const { beat, steps, sunY, viewport } = parts.clock;
     const dt = Math.min(delta, 0.05);
 
-    if (animate && !paused) beat.value += dt;
+    if (animate && !(paused && beat.value > PAUSE_AT)) beat.value += dt;
     if (!onNext && beat.value > REST_AFTER) onRest();
     if (onNext && beat.value > WORK_SECONDS) {
       work.current = (work.current + 1) % works.length;

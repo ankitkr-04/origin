@@ -9,3 +9,4 @@ export { HexagonIcon } from "./hexagon-icon";
 export { InfoIcon } from "./info-icon";
 export * from "./leetcode-icon";
 export { ListIcon } from "./list-icon";
+export { PlaybackIcon } from "./playback-icon";
