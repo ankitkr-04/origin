@@ -24,24 +24,17 @@ type OgImageProps = {
   text: string;
 };
 
-async function font(file: string) {
-  return readFile(join(process.cwd(), "src/assets/og", file));
-}
+// Read once when the module loads: a read during rendering would make every
+// image a per-request route.
+const [frozen, hot, body, mono] = await Promise.all([
+  readFile(join(process.cwd(), "src/assets/og/archivo-frozen.ttf")),
+  readFile(join(process.cwd(), "src/assets/og/archivo-molten.ttf")),
+  readFile(join(process.cwd(), "src/assets/og/geist.ttf")),
+  readFile(join(process.cwd(), "src/assets/og/geist-mono.ttf")),
+]);
 
 /** Share image in the Thermal style: cold card, one molten phrase, the seam. */
-export async function renderOgImage({
-  eyebrow,
-  title,
-  molten,
-  text,
-}: OgImageProps) {
-  const [frozen, hot, body, mono] = await Promise.all([
-    font("archivo-frozen.ttf"),
-    font("archivo-molten.ttf"),
-    font("geist.ttf"),
-    font("geist-mono.ttf"),
-  ]);
-
+export function renderOgImage({ eyebrow, title, molten, text }: OgImageProps) {
   return new ImageResponse(
     <div
       style={{
