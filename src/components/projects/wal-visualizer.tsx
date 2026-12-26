@@ -34,25 +34,34 @@ export function WalVisualizer() {
         <div className="h-[480px] rounded-xl border border-line bg-[#02050a]" />
       }
     >
-      <div className="relative h-[480px] w-full overflow-hidden rounded-xl border border-line bg-[#02050a] shadow-xl">
-        <Scene appendCounter={appendCounter} onEpochChange={setEpoch} />
-
-        <div className="absolute inset-x-0 bottom-0 flex flex-col sm:flex-row items-center justify-between gap-4 bg-void/60 p-4 backdrop-blur-md border-t border-line">
-          <div className="flex flex-col">
-            <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase">
-              Ring Buffer
-            </span>
-            <span className="font-mono text-xs text-polar">
-              Epoch Cursor:{" "}
-              <span className="text-ember font-bold">{epoch}</span>
-            </span>
+      <figure>
+        <div className="relative h-[480px] w-full overflow-hidden rounded-xl border border-line bg-[#02050a] shadow-xl">
+          <div aria-hidden className="size-full">
+            <Scene appendCounter={appendCounter} onEpochChange={setEpoch} />
           </div>
 
-          <Button variant="ignite" onClick={handleAppend}>
-            Append Record
-          </Button>
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center justify-between gap-4 border-t border-line bg-void/60 p-4 backdrop-blur-md sm:flex-row">
+            <p className="flex flex-col">
+              <span className="font-mono text-xs tracking-[0.2em] text-mist uppercase">
+                Ring Buffer
+              </span>
+              <span role="status" className="font-mono text-xs text-polar">
+                Epoch Cursor:{" "}
+                <span className="font-bold text-ember">{epoch}</span>
+              </span>
+            </p>
+
+            <Button variant="ignite" onClick={handleAppend}>
+              Append Record
+            </Button>
+          </div>
         </div>
-      </div>
+        <figcaption className="mt-3 text-sm text-mist">
+          The write-ahead log as a ring of 16 slots. Each record goes into the
+          next slot: orange while it is written, yellow once it is sealed. When
+          the ring is full, all slots turn green as they are flushed.
+        </figcaption>
+      </figure>
     </SceneBoundary>
   );
 }

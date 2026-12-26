@@ -12,7 +12,7 @@ export async function FeaturedWorkSection() {
   return (
     <section
       id="work"
-      className="relative scroll-mt-14 py-20 md:py-28 overflow-hidden"
+      className="text-scrim-section relative py-20 md:py-28 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading

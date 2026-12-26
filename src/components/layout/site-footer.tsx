@@ -11,19 +11,19 @@ export async function SiteFooter() {
 
   return (
     <footer className="relative z-10 border-t border-line/60">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-8">
         <p className="font-mono text-xs text-faint">
           © <CurrentYear fallback={2026} /> {identity.name} ·{" "}
           {identity.location}
         </p>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-x-6 md:pr-16 min-[1300px]:pr-0">
           {socialLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs text-mist transition-colors hover:text-ember"
+              className="py-3 font-mono text-xs text-mist transition-colors hover:text-ember"
             >
               {link.label}
             </a>

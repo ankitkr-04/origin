@@ -46,7 +46,7 @@ export default async function ProjectPage({
           <Link
             href="/projects"
             transitionTypes={["nav"]}
-            className="font-mono text-xs tracking-[0.2em] text-mist uppercase transition-colors hover:text-ember"
+            className="inline-block py-3 font-mono text-xs tracking-[0.2em] text-mist uppercase transition-colors hover:text-ember"
           >
             ← All projects
           </Link>

@@ -9,8 +9,8 @@ export function ProjectDetail({ project }: { project: Project }) {
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-xs text-faint">{project.year}</span>
         {project.status === "active" ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-flame uppercase">
-            <span className="size-1.5 animate-pulse rounded-full bg-ember" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-xs tracking-wider text-flame uppercase">
+            <span className="size-1.5 animate-pulse rounded-full [animation-iteration-count:2] bg-ember" />
             Active development
           </span>
         ) : null}
@@ -34,7 +34,7 @@ export function ProjectDetail({ project }: { project: Project }) {
         {project.metrics.map((metric) => (
           <span
             key={metric}
-            className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-[11px] text-flame"
+            className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-xs text-flame"
           >
             {metric}
           </span>

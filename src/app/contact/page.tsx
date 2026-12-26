@@ -35,70 +35,73 @@ export default async function ContactPage() {
           <StrataCanvas />
         </div>
         <div
-          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/58 to-void/30 md:hidden"
+          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/40 to-void/30 md:hidden"
           aria-hidden
         />
         <div
-          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void via-void/68 to-transparent md:block"
+          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/85 via-70% to-void/20 md:block lg:via-void/60 lg:to-transparent"
           aria-hidden
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8">
-          <Reveal>
-            <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
-              001 / Contact <span className="text-faint">· θ CHANNEL OPEN</span>
-            </p>
-          </Reveal>
-          <Reveal delay={100}>
-            <h1 className="type-cool mt-6 max-w-2xl text-4xl leading-[1.08] text-balance md:text-6xl">
-              Based in {identity.location}. Building for{" "}
-              <span className="type-molten">anywhere</span>.
-            </h1>
-          </Reveal>
-          <Reveal delay={200}>
-            <p className="mt-6 max-w-xl text-mist md:text-lg">
-              I'm open to backend, full-stack and AI engineering roles. If your
-              team cares about correctness, I'd like to talk.
-            </p>
-          </Reveal>
-          <Reveal delay={300}>
-            <div className="mt-10 flex flex-col items-start gap-7">
-              <Button variant="ignite" href={`mailto:${identity.email}`}>
-                {identity.email}
-              </Button>
-              <div className="font-mono text-xs leading-6 text-faint">
-                <p>$ open connection --to ankit</p>
-                <p>
-                  → handshake: <span className="text-flame">warm</span>
-                </p>
-                <p>→ channel: open · latency: human</p>
+          <div className="text-scrim md:before:hidden">
+            <Reveal>
+              <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
+                001 / Contact{" "}
+                <span className="text-faint">· θ CHANNEL OPEN</span>
+              </p>
+            </Reveal>
+            <Reveal delay={100}>
+              <h1 className="type-cool mt-6 max-w-2xl text-[min(2.25rem,11vw)] leading-[1.08] text-balance md:text-6xl">
+                Based in {identity.location}. Building for{" "}
+                <span className="type-molten">anywhere</span>.
+              </h1>
+            </Reveal>
+            <Reveal delay={200}>
+              <p className="mt-6 max-w-xl text-mist md:text-lg">
+                I'm open to backend, full-stack and AI engineering roles. If
+                your team cares about correctness, I'd like to talk.
+              </p>
+            </Reveal>
+            <Reveal delay={300}>
+              <div className="mt-10 flex flex-col items-start gap-7">
+                <Button variant="ignite" href={`mailto:${identity.email}`}>
+                  {identity.email}
+                </Button>
+                <div className="font-mono text-xs leading-6 text-faint">
+                  <p>$ open connection --to ankit</p>
+                  <p>
+                    → handshake: <span className="text-flame">warm</span>
+                  </p>
+                  <p>→ channel: open · latency: human</p>
+                </div>
+                <div className="flex flex-wrap gap-x-6">
+                  {socialLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="melt py-3 font-mono text-xs"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-6">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="melt font-mono text-xs"
-                  >
-                    {link.label} ↗
-                  </a>
-                ))}
-              </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
 
         <div
-          className="hero-ignite pointer-events-none absolute top-24 right-6 hidden flex-col items-end gap-1 text-right md:flex lg:right-14"
+          className="hero-ignite pointer-events-none absolute top-24 rounded bg-void/85 px-3 py-2 right-6 hidden flex-col items-end gap-1 text-right md:flex lg:right-14"
           style={{ animationDelay: "1.1s" }}
           aria-hidden
         >
-          <span className="font-mono text-[10px] tracking-[0.28em] text-ice/70 uppercase">
+          <span className="font-mono text-xs tracking-[0.28em] text-ice uppercase">
             θ / thermal core
           </span>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-faint uppercase">
+          <span className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
             ice ⇄ ember
           </span>
         </div>

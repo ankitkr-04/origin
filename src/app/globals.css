@@ -9,7 +9,7 @@
   --color-line: #172b3a;
   --color-polar: #eaf3ff;
   --color-mist: #94a6c2;
-  --color-faint: #5b6a84;
+  --color-faint: #7788a5;
   --color-ice: #7dd3fc;
   --color-aurora: #5eead4;
   --color-ember: #ff6b3d;
@@ -38,6 +38,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps focused links and #targets clear of the fixed header */
+  scroll-padding-block: 4.5rem 1.5rem;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-ice) 35%, transparent)
     transparent;
@@ -82,7 +84,17 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-ember);
   outline-offset: 3px;
-  border-radius: 2px;
+}
+
+/* The page itself takes focus after a navigation; a ring around it all says nothing */
+main:focus-visible {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
 }
 
 /* Temperature typography — one Archivo, two phases */
@@ -223,8 +235,10 @@ body {
 .ignite-btn {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.55rem;
+  overflow-wrap: anywhere;
   border-radius: 999px;
   padding: 0.8rem 1.5rem;
   font-family: var(--font-geist-mono), monospace;
@@ -283,8 +297,10 @@ body {
 .frost-btn {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.55rem;
+  overflow-wrap: anywhere;
   border-radius: 999px;
   padding: 0.8rem 1.5rem;
   font-family: var(--font-geist-mono), monospace;
@@ -532,8 +548,9 @@ body {
 }
 
 @keyframes ignite-text {
+  /* Never fully transparent: the headline counts as painted from the start */
   0% {
-    opacity: 0;
+    opacity: 0.2;
     transform: translateY(14px);
     filter: blur(8px) saturate(0.4) brightness(1.5);
   }
@@ -552,6 +569,58 @@ body {
 
 .hero-ignite {
   animation: ignite-text 0.9s cubic-bezier(0.22, 0.9, 0.32, 1) both;
+}
+
+/* Text that stands over a 3D scene: a dark band behind it, soft at its ends.
+   The scene itself stays as it is around the text. */
+.text-scrim {
+  position: relative;
+  isolation: isolate;
+}
+
+.text-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-void) 55%, transparent) 12%,
+    color-mix(in srgb, var(--color-void) 85%, transparent) 45% 90%,
+    transparent
+  );
+}
+
+@media (width >= 48rem) {
+  .text-scrim::before {
+    inset: -3rem -2rem;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+}
+
+@media (width >= 64rem) {
+  .text-scrim::before {
+    inset: -3rem -4rem;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--color-void) 65%, transparent) 9%,
+      color-mix(in srgb, var(--color-void) 80%, transparent) 55% 90%,
+      transparent
+    );
+    mask-image: linear-gradient(90deg, transparent, #000 8% 78%, transparent);
+  }
+}
+
+/* The same for a whole section of text */
+.text-scrim-section {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-void) 82%, transparent) 5rem
+  );
 }
 
 /* Ambient glow behind the hero canvas */
@@ -598,7 +667,7 @@ body {
 
 .thermal-node-hot {
   background: var(--color-ember);
-  animation: node-pulse 2.4s infinite;
+  animation: node-pulse 2.4s 2; /* endless motion needs a pause control */
 }
 
 .thermal-node-cold {
@@ -646,14 +715,16 @@ body {
     transition: none;
   }
 
-  .cold-open-veil {
+  .cold-open-veil,
+  .reveal-curtain {
     display: none;
   }
 
-  .hero-ignite,
-  .thermal-ring,
-  .thermal-node-hot {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must outrank every animation on the site */
+    animation: none !important;
   }
 }
 
@@ -775,15 +846,6 @@ body {
   animation: modal-freeze-out 0.24s ease-in both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .modal-backdrop,
-  .modal-panel,
-  .modal-closing,
-  .modal-closing .modal-panel {
-    animation: none;
-  }
-}
-
 /* Hairline rule that fades out toward the right — used under section eyebrows */
 .rule-fade {
   background: linear-gradient(to right, var(--color-line), transparent);
@@ -825,12 +887,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sweep-line {
-    display: none;
-  }
-}
-
 /* Shimmer utility in frost-blue (never gray) for local skeletons */
 @keyframes shimmer-blue-pulse {
   0% {
@@ -854,7 +910,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .shimmer-blue {
-    animation: none;
     background: rgba(16, 26, 44, 0.5);
   }
 }

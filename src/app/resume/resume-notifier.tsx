@@ -12,13 +12,19 @@ export function ResumeNotifier() {
   useEffect(() => {
     const error = searchParams.get("error");
     if (error === "not_found") {
-      setMessage("No resume currently available.");
+      setMessage("That resume could not be found. Pick one below.");
       // Clear the error parameter from the URL immediately without scrolling or reloading
       router.replace("/resume", { scroll: false });
     }
   }, [searchParams, router]);
 
-  if (!message) return null;
-
-  return <Notification message={message} onDismiss={() => setMessage(null)} />;
+  return (
+    <div role="status" className="mx-auto max-w-4xl px-5 md:px-8">
+      {message ? (
+        <div className="pt-6">
+          <Notification message={message} onDismiss={() => setMessage(null)} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

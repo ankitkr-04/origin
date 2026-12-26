@@ -5,10 +5,16 @@ import type { Project } from "@/types/content";
 type ProjectCaseProps = {
   project: Project;
   index: number;
+  /** "h2" where the page title is directly above the list. */
+  as?: "h2" | "h3";
 };
 
 /** Wide editorial row for flagship projects — links into the case study. */
-export function ProjectCase({ project, index }: ProjectCaseProps) {
+export function ProjectCase({
+  project,
+  index,
+  as: Heading = "h3",
+}: ProjectCaseProps) {
   return (
     <Reveal>
       <article className="group relative grid gap-8 border-t border-line/60 py-12 md:grid-cols-[1fr_1.4fr] md:py-16">
@@ -18,13 +24,13 @@ export function ProjectCase({ project, index }: ProjectCaseProps) {
               {String(index + 1).padStart(2, "0")}
             </span>
             {project.status === "active" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-flame uppercase">
-                <span className="size-1.5 animate-pulse rounded-full bg-ember" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-xs tracking-wider text-flame uppercase">
+                <span className="size-1.5 animate-pulse rounded-full [animation-iteration-count:2] bg-ember" />
                 Active development
               </span>
             ) : null}
           </div>
-          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">
+          <Heading className="mt-3 font-display text-[min(1.875rem,9vw)] max-md:leading-[1.2] font-bold tracking-tight md:text-4xl">
             <Link
               href={`/projects/${project.slug}`}
               transitionTypes={["nav"]}
@@ -32,7 +38,7 @@ export function ProjectCase({ project, index }: ProjectCaseProps) {
             >
               {project.name}
             </Link>
-          </h3>
+          </Heading>
           <p className="mt-2 font-mono text-xs text-mist">{project.stack}</p>
           <p className="mt-4 text-lg text-balance text-polar/90">
             {project.tagline}
@@ -42,28 +48,28 @@ export function ProjectCase({ project, index }: ProjectCaseProps) {
             {project.metrics.map((metric) => (
               <span
                 key={metric}
-                className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-[11px] text-flame"
+                className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-xs text-flame"
               >
                 {metric}
               </span>
             ))}
           </div>
 
-          <div className="mt-8 flex gap-6">
+          <div className="mt-6 flex flex-wrap gap-x-6">
             <Link
               href={`/projects/${project.slug}`}
               transitionTypes={["nav"]}
-              className="font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
+              className="py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
             >
-              Case study →
+              Case study<span className="sr-only">: {project.name}</span> →
             </Link>
             <a
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-sm text-mist underline decoration-line underline-offset-4 transition-colors hover:text-ember hover:decoration-ember"
+              className="py-2 font-mono text-sm text-mist underline decoration-line underline-offset-4 transition-colors hover:text-ember hover:decoration-ember"
             >
-              Source ↗
+              Source<span className="sr-only"> of {project.name}</span> ↗
             </a>
           </div>
         </div>

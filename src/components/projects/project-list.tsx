@@ -22,7 +22,12 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           />
           <div>
             {flagshipProjects.map((project, i) => (
-              <ProjectCase key={project.slug} project={project} index={i} />
+              <ProjectCase
+                key={project.slug}
+                project={project}
+                index={i}
+                as="h2"
+              />
             ))}
           </div>
         </div>

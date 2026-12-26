@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { FocusManager } from "@/components/layout/focus-manager";
 import { Grain } from "@/components/layout/grain";
 import { HeatLens } from "@/components/layout/heat-lens";
 import { Interactions } from "@/components/layout/interactions";
@@ -54,7 +55,7 @@ export const viewport: Viewport = {
   themeColor: "#04070d",
 };
 
-import { TerminalPalette } from "@/components/ui/terminal-palette";
+import { TerminalPalette } from "@/components/terminal/terminal-palette";
 import { WebVitalsReporter } from "@/components/web-vitals";
 
 export default function RootLayout({
@@ -79,14 +80,15 @@ export default function RootLayout({
         {/* usePathname (for the nav flash) is request data under
             cacheComponents — it must resolve inside a Suspense boundary */}
         <Suspense fallback={null}>
+          <FocusManager />
           <ReaderBar />
         </Suspense>
         <HeatLens />
         <Interactions />
+        <PageTransition>{children}</PageTransition>
         <Suspense fallback={null}>
           <TerminalPalette />
         </Suspense>
-        <PageTransition>{children}</PageTransition>
         <Grain />
         <SpeedInsights />
         {env.ENABLE_WEB_VITALS_ATTRIBUTION ? <WebVitalsReporter /> : null}

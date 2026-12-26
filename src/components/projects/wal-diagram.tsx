@@ -2,13 +2,13 @@
 export function WalDiagram({ reason }: { reason: string }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-line bg-abyss p-6">
-      <h3 className="font-mono text-sm tracking-widest text-mist uppercase">
+      <h2 className="font-mono text-sm tracking-widest text-mist uppercase">
         Write-Ahead Log
-      </h3>
-      <p className="mt-2 text-sm text-polar/60">
+      </h2>
+      <p className="mt-2 text-sm text-mist">
         A static diagram of the StrataDB ring buffer. {reason}
       </p>
-      <div className="mt-8 flex justify-center opacity-30 select-none">
+      <div className="mt-8 flex justify-center select-none">
         <svg
           viewBox="0 0 200 200"
           fill="none"

@@ -21,7 +21,7 @@ export function CodingStats({
       >
         {metrics.leetcodeSolved !== null ? (
           <>
-            <span className="font-mono text-[10px] text-faint">Solved:</span>
+            <span className="font-mono text-xs text-faint">Solved:</span>
             <span className="font-mono text-sm text-flame">
               {metrics.leetcodeSolved}
             </span>
@@ -39,7 +39,7 @@ export function CodingStats({
       >
         {metrics.codeforcesSolved !== null ? (
           <>
-            <span className="font-mono text-[10px] text-faint">Solved:</span>
+            <span className="font-mono text-xs text-faint">Solved:</span>
             <span className="font-mono text-sm text-ice">
               {metrics.codeforcesSolved}
             </span>
