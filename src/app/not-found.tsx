@@ -1,10 +1,18 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 
+const noSubscription = () => () => {};
+
 export default function NotFound() {
-  const pathname = usePathname();
+  // This page is prerendered once for every missing address, so the real path
+  // is only known in the browser.
+  const pathname = useSyncExternalStore(
+    noSubscription,
+    () => window.location.pathname,
+    () => "/this-page",
+  );
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center px-5 text-center bg-void">
@@ -15,7 +23,7 @@ export default function NotFound() {
         404
       </h1>
       <p className="font-mono text-[11.5px] md:text-xs leading-[1.9] text-faint tracking-wider mb-8 uppercase max-w-lg">
-        GET {pathname || "/this-page"} → MISS
+        GET {pathname} → MISS
         <br />
         object not found in any tier
       </p>
