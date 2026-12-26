@@ -10,7 +10,7 @@ export function CodingStats({
   metrics: SolvedCounts;
 }) {
   return (
-    <div className="mt-4 flex flex-col gap-3">
+    <>
       <Button
         variant="stats-ignite"
         href={`https://leetcode.com/u/${identity.leetcodeHandle}`}
@@ -46,6 +46,6 @@ export function CodingStats({
           </>
         ) : null}
       </Button>
-    </div>
+    </>
   );
 }

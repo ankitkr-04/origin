@@ -106,12 +106,15 @@ export function usePointer(active: boolean) {
 export interface ThermalSceneProps {
   animate: boolean;
   lowDetail: boolean;
+  /** Nothing moves any more: draws only when something changes. */
+  resting?: boolean;
 }
 
 /** The canvas of a scene. It draws only while it can be seen. */
 export function ThermalStage({
   animate,
   lowDetail,
+  resting = false,
   children,
 }: ThermalSceneProps & { children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -121,7 +124,9 @@ export function ThermalStage({
   return (
     <div ref={frame} className="scene-arrive size-full">
       <Canvas
-        frameloop={!animate ? "demand" : visible ? "always" : "never"}
+        frameloop={
+          !animate || resting ? "demand" : visible ? "always" : "never"
+        }
         dpr={lowDetail ? 1 : [1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         camera={{ fov: FIELD_OF_VIEW, position: [0, 0, CAMERA_DISTANCE] }}
