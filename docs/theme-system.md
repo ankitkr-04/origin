@@ -48,7 +48,7 @@ The system uses three fonts: **Archivo** for display and headings, **Geist** for
 
 ## Readability
 
-- Text over a 3D scene stands on a dark band: `.text-scrim` around a text block, `.text-scrim-section` for a whole section. Change the band, not the scene.
+- Text over a 3D scene stands on a dark band: `.text-scrim` around a text block, `.text-scrim-section` for a whole section. Change the band, not the scene. A band must fade out at both ends, or its edge shows as a straight line.
 - The smallest text is 12px (`text-xs`). Colours need 4.5:1, large headings 3:1.
 - Look at every change at 360, 768 and 1440 px. The home page has two columns from 1024 px.
 - A hover glow (`.warm-card`) sits on the element that has the card's size and round corners, or its edges show as straight lines.
@@ -57,5 +57,6 @@ The system uses three fonts: **Archivo** for display and headings, **Geist** for
 
 - **3D Canvas:** The homepage features the "Glass Shards Core Array," a fire and ice shard field with data packets. The contact page uses a Torus-Knot "Strata" ribbon.
 - **Canvas setup:** Leave it as it is. The home scene has its own renderer, the contact ribbon draws into a shared canvas (`global-canvas.tsx`), and each is mounted only on its page. Earlier setups flickered when a visitor switched quickly between home and contact.
+- **Block scenes:** The commit city on About and the write-ahead log on the StrataDB page are built from plain blocks (`block-stage.tsx`), seen from above without perspective. Hot is new or busy, blue is stored or quiet, and a cooling block passes through violet. They draw frames only while something moves.
 - **SVG Blueprint:** The about page has a faint CPU schematic behind its text.
 - **Loading:** There are no route-level loading files, because they clash with the page transitions.

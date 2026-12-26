@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CodingStats } from "@/components/about/coding-stats";
 import { CpuSchematic } from "@/components/about/cpu-schematic";
 import { GithubHeatmap } from "@/components/about/github-heatmap";
@@ -67,6 +68,15 @@ export default async function AboutPage() {
                     {paragraph}
                   </p>
                 ))}
+                <p>
+                  <Link
+                    href="/lessons"
+                    transitionTypes={["nav"]}
+                    className="inline-block py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
+                  >
+                    What I got wrong →
+                  </Link>
+                </p>
               </div>
               <Reveal delay={120}>
                 <dl className="space-y-4 rounded-lg border border-line/70 bg-abyss p-6 font-mono text-sm">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NumberChips } from "@/components/projects/number-chips";
 import { Reveal } from "@/components/ui/reveal";
 import type { Project } from "@/types/content";
 
@@ -44,15 +45,8 @@ export function ProjectCase({
             {project.tagline}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.metrics.map((metric) => (
-              <span
-                key={metric}
-                className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-xs text-flame"
-              >
-                {metric}
-              </span>
-            ))}
+          <div className="mt-6">
+            <NumberChips numbers={project.numbers} idPrefix={project.slug} />
           </div>
 
           <div className="mt-6 flex flex-wrap gap-x-6">

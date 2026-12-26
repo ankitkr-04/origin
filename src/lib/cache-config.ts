@@ -7,6 +7,7 @@ export const CACHE_TAGS = {
   github: "github",
   githubContributions: "githubContributions",
   coding: "coding",
+  writing: "writing",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
@@ -34,6 +35,13 @@ export const FAILED_FETCH_CACHE_LIFE = {
   stale: 60,
   revalidate: 60 * 5,
   expire: DAY,
+} as const;
+
+/** New posts are rare: the Medium feed is read once a day. */
+export const WRITING_CACHE_LIFE = {
+  stale: HOUR,
+  revalidate: DAY,
+  expire: DAY * 7,
 } as const;
 
 /** LeetCode and Codeforces counts move slowly. */

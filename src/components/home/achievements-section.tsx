@@ -8,11 +8,11 @@ export async function AchievementsSection() {
   return (
     <section
       id="achievements"
-      className="relative z-10 border-t border-line/60 bg-abyss/80 py-20 md:py-28"
+      className="text-scrim-section relative z-10 py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
-          index="003"
+          index="004"
           label="Achievements"
           title="Numbers that can be checked"
         />

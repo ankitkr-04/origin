@@ -1,10 +1,14 @@
+import { askAboutWork } from "@/app/actions/ask";
 import { getSiteStatus } from "@/app/actions/status";
 import {
   execCatAbout,
   execGrep,
   execLsProjects,
   execWhoami,
+  findProjectPage,
+  findResume,
 } from "@/app/actions/terminal";
+import { TerminalAnswer } from "@/components/terminal/terminal-answer";
 import { TerminalStatus } from "@/components/terminal/terminal-status";
 
 export type CommandResult = {
@@ -12,14 +16,21 @@ export type CommandResult = {
   isError?: boolean;
   /** Page to open after the output was shown. */
   goTo?: string;
+  /** File to download. */
+  download?: string;
 };
 
-const PAGES = ["projects", "about", "resume", "contact"];
+const PAGES = ["projects", "about", "lessons", "resume", "contact"];
+const RESUMES = ["backend", "full-stack", "ai", "cpp"];
 
 const COMMANDS = [
   ["whoami", "Identity & status"],
   ["cat about.txt", "View bio"],
   ["ls projects/", "List flagship projects"],
+  ["open <project>", "Open a case study"],
+  ["ask <question>", "Ask about Ankit's work (worded by Google Gemini)"],
+  ["resume <role>", `Download a resume (${RESUMES.join(", ")})`],
+  ["lessons", "What I got wrong"],
   ["grep <term>", "Search projects and skills"],
   ["go <page>", `Open a page (${PAGES.join(", ")})`],
   ["status", "Deploy, data and database, live"],
@@ -33,6 +44,9 @@ const COMPLETIONS = [
   "status",
   "cat about.txt",
   "help",
+  "lessons",
+  "open ticketledger",
+  ...RESUMES.map((role) => `resume ${role}`),
   ...PAGES.map((page) => `go ${page}`),
 ];
 
@@ -114,6 +128,29 @@ export async function runCommand(command: string): Promise<CommandResult> {
       return { output: await execWhoami() };
     case "go":
       return openPage(args[0]);
+    case "lessons":
+      return openPage("lessons");
+    case "open": {
+      const found = await findProjectPage(rest);
+      return found.path
+        ? { output: `Opening ${found.path}...`, goTo: found.path }
+        : {
+            output: `open: no project '${rest}'. Try: ${found.slugs.join(", ")}`,
+            isError: true,
+          };
+    }
+    case "resume": {
+      if (!rest) return openPage("resume");
+      const file = await findResume(rest);
+      return file
+        ? { output: `Downloading: ${file.label}`, download: file.fileUrl }
+        : {
+            output: `resume: no '${rest}'. Try: ${RESUMES.join(", ")}`,
+            isError: true,
+          };
+    }
+    case "ask":
+      return { output: <TerminalAnswer answer={await askAboutWork(rest)} /> };
     case "status":
     case "temp":
       return { output: <TerminalStatus status={await getSiteStatus()} /> };

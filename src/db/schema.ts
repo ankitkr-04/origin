@@ -3,13 +3,20 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
-import type { ProjectStatus, ProjectTier } from "@/types/content";
+import type {
+  HardCase,
+  ProjectNumber,
+  ProjectStatus,
+  ProjectTier,
+} from "@/types/content";
 
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
@@ -38,8 +45,13 @@ export const projects = pgTable(
     /** Long-form case-study paragraphs, in reading order */
     story: text("story").array().notNull(),
     highlights: text("highlights").array().notNull(),
-    /** Verified figures rendered as mono data chips */
-    metrics: text("metrics").array().notNull(),
+    /** Read only by releases before January 2027. Drop it after the next one. */
+    metrics: text("metrics").array().notNull().default([]),
+    /** Figures with their conditions and a link to the proof */
+    numbers: jsonb("numbers").$type<ProjectNumber[]>().notNull().default([]),
+    hardCases: jsonb("hard_cases").$type<HardCase[]>().notNull().default([]),
+    /** What it does not do, in the owner's words */
+    limits: text("limits").array().notNull().default([]),
     repoUrl: text("repo_url").notNull(),
     demoUrl: text("demo_url"),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -184,3 +196,42 @@ export const resumes = pgTable(
 );
 
 export type ResumeRow = typeof resumes.$inferSelect;
+
+/** What was believed, measured and changed: the /lessons page. */
+export const lessons = pgTable("lessons", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  projectSlug: varchar("project_slug", { length: 64 }).notNull(),
+  title: text("title").notNull(),
+  believed: text("believed").notNull(),
+  measured: text("measured").notNull(),
+  changed: text("changed").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Shown when the Medium feed cannot be read. */
+export const articles = pgTable("articles", {
+  url: text("url").primaryKey(),
+  title: text("title").notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/**
+ * How often the terminal's `ask` was used on a day. `visitor` is a hash that
+ * changes daily, or "everyone" for the daily budget. Old days are deleted.
+ */
+export const askUsage = pgTable(
+  "ask_usage",
+  {
+    day: varchar("day", { length: 10 }).notNull(),
+    visitor: varchar("visitor", { length: 64 }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.visitor] })],
+);

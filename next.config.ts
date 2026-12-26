@@ -6,6 +6,22 @@ const nextConfig: NextConfig = {
   cacheComponents: true, // required for 'use cache' in src/db
   // Keeps the pre-16.3 link prefetching. Next's next major version turns this on.
   partialPrefetching: false,
+  rewrites: async () => ({
+    beforeFiles: [
+      {
+        // `curl -L ankitkr.dev` gets a text card, browsers get the page.
+        source: "/",
+        has: [
+          {
+            type: "header",
+            key: "user-agent",
+            value: "(?:curl|Wget|HTTPie|xh)/.*",
+          },
+        ],
+        destination: "/card.txt",
+      },
+    ],
+  }),
   redirects: () => [
     {
       // Resumes from before December 2026 are offline.

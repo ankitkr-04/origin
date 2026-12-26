@@ -1,9 +1,20 @@
+import { FlowDiagram } from "@/components/projects/flow-diagram";
+import { projectFlows } from "@/components/projects/project-flows";
+import {
+  BulletList,
+  CaseSection,
+  HardCases,
+  NumberTable,
+} from "@/components/projects/project-sections";
 import { WalVisualizer } from "@/components/projects/wal-visualizer";
+import { RaceLab } from "@/components/race-lab/race-lab";
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/types/content";
 
 /** Full project write-up for /projects/[slug]. */
 export function ProjectDetail({ project }: { project: Project }) {
+  const flow = projectFlows[project.slug];
+
   return (
     <article>
       <div className="flex flex-wrap items-center gap-3">
@@ -24,22 +35,21 @@ export function ProjectDetail({ project }: { project: Project }) {
         {project.tagline}
       </p>
 
+      {project.slug === "ticketledger" && (
+        <section className="mt-10 mb-14">
+          <h2 className="mb-4 text-mist">
+            <span className="font-semibold text-polar">Race lab.</span> Two
+            people tap seat F7 at the same moment. Break it yourself.
+          </h2>
+          <RaceLab />
+        </section>
+      )}
+
       {project.slug === "stratadb" && (
         <div className="mt-10 mb-14">
           <WalVisualizer />
         </div>
       )}
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        {project.metrics.map((metric) => (
-          <span
-            key={metric}
-            className="rounded border border-line bg-abyss px-2.5 py-1 font-mono text-xs text-flame"
-          >
-            {metric}
-          </span>
-        ))}
-      </div>
 
       <div className="mt-8 space-y-5">
         {project.story.map((paragraph) => (
@@ -49,22 +59,35 @@ export function ProjectDetail({ project }: { project: Project }) {
         ))}
       </div>
 
-      <h2 className="mt-10 font-mono text-xs tracking-[0.25em] text-mist uppercase">
-        Key decisions
-      </h2>
-      <ul className="mt-4 space-y-3">
-        {project.highlights.map((highlight) => (
-          <li key={highlight} className="flex gap-3 text-sm leading-relaxed">
-            <span
-              className="mt-[7px] size-1 shrink-0 rounded-full bg-ember/70"
-              aria-hidden
-            />
-            <span className="text-polar/80">{highlight}</span>
-          </li>
-        ))}
-      </ul>
+      {flow ? (
+        <CaseSection title="How it works">
+          <FlowDiagram id={project.slug} flow={flow} />
+        </CaseSection>
+      ) : null}
 
-      <div className="mt-10 flex flex-wrap gap-4">
+      {project.hardCases.length > 0 ? (
+        <CaseSection title="The hard cases">
+          <HardCases cases={project.hardCases} />
+        </CaseSection>
+      ) : null}
+
+      <CaseSection title="Key decisions">
+        <BulletList items={project.highlights} />
+      </CaseSection>
+
+      {project.numbers.length > 0 ? (
+        <CaseSection title="Numbers, and how to check them">
+          <NumberTable numbers={project.numbers} />
+        </CaseSection>
+      ) : null}
+
+      {project.limits.length > 0 ? (
+        <CaseSection title="Limits">
+          <BulletList items={project.limits} />
+        </CaseSection>
+      ) : null}
+
+      <div className="mt-14 flex flex-wrap gap-4">
         <Button variant="ignite" href={project.repoUrl}>
           Read the source ↗
         </Button>
