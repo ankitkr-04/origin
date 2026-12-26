@@ -83,6 +83,7 @@ async function fetchGithubStats(username: string): Promise<GithubStats | null> {
   if (!token) return unavailable("GITHUB_PERSONAL_ACCESS_TOKEN is not set");
 
   const response = await fetch(GITHUB_GRAPHQL_API, {
+    cache: "no-store", // "use cache" above keeps the result
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

@@ -7,4 +7,11 @@ if (!databaseUrl) {
   throw new Error("DATABASE_URL is not set");
 }
 
-export const db = drizzle(neon(databaseUrl), { schema });
+/**
+ * The driver sends queries with `fetch`. Next would keep those responses on
+ * disk between builds, and a release could show old content. The functions with
+ * "use cache" are the only cache.
+ */
+const client = neon(databaseUrl, { fetchOptions: { cache: "no-store" } });
+
+export const db = drizzle(client, { schema });
