@@ -1,10 +1,10 @@
 # The Thermal Theme System
 
-Origin uses a bespoke design language called "Thermal" that builds upon the physics of temperature. By associating cold states with resting structure and hot states with interaction, the system grounds the UI in a physical reality.
+Thermal is the design system of this site. Cold colours are for structure, warm colours are for what needs attention.
 
 ## The law of thermodynamics
 
-Cold is the resting state; heat is attention. Approximately 95% of the interface remains cold. Fire appears exclusively during interaction, such as hovers, presses, focus states, progress indicators, or live status updates. 
+Cold is the resting state; heat is attention. Most of the interface stays cold. At rest, fire marks only the few things that should be noticed: one molten phrase, the primary button, links and small labels. Everything else warms up on hover, press or focus.
 
 Timing is purposefully asymmetric to mimic physics:
 - **Ignition** is fast (~180ms)
@@ -31,14 +31,13 @@ Fire is the primary accent for buttons, CTAs, and key hovers. Ice is used sparin
 
 ## Temperature typography
 
-The system uses three fonts: **Archivo** for display and headings, **Geist** for body copy, and **Geist Mono** for telemetry readouts. Archivo is a variable font configured across two thermal phases using its width (`wdth`) and weight axes:
+The system uses three fonts: **Archivo** for display and headings, **Geist** for body copy, and **Geist Mono** for telemetry readouts. Archivo is a variable font used in three styles, set through its width (`wdth`) and weight axes:
 
 - **Frozen (`.type-frozen`):** Expanded width (125%), light weight (~215), and wide tracking (0.13em) in uppercase.
+- **Cool (`.type-cool`):** Width 118%, weight 240, sentence case. For the large headlines.
 - **Molten (`.type-molten`):** Condensed width (62%), heavy weight (850), italicized, and masked with an ember gradient for intense emphasis. Use a maximum of one molten phrase per screen.
 
 ## Motion grammar and transitions
-
-Animations reinforce the thermal concept by utilizing spell-cast motifs and physical transitions.
 
 - **Page transitions:** Navigating quenches the outgoing page (blurring and desaturating over 400ms) and kindles the incoming page (thawing and brightening over 650ms).
 - **Terminal window:** Igniting open creates a warm inner flare that settles into a frost border. Closing freezes it shut in 240ms.
@@ -56,9 +55,7 @@ Animations reinforce the thermal concept by utilizing spell-cast motifs and phys
 
 ## Interactive 3D and blueprints
 
-The design system is extended into ambient layers and 3D scenes to provide technical grounding.
-
 - **3D Canvas:** The homepage features the "Glass Shards Core Array," a fire and ice shard field with data packets. The contact page uses a Torus-Knot "Strata" ribbon.
-- **One renderer:** The canvas setup is final. A separate renderer for each page made fast clicks between home and contact flicker.
-- **SVG Blueprints:** Backgrounds feature faint, high-precision vector overlays like an LSM-Tree compaction blueprint or CPU schematic.
-- **Loaders:** The system avoids Next.js route-level loading templates to prevent clashing with view transitions. It uses dynamic domain telemetry loaders (e.g., `FLUSHING MEMTABLE...`) with frost-blue shimmers instead of standard gray skeletons.
+- **Canvas setup:** Leave it as it is. The home scene has its own renderer, the contact ribbon draws into a shared canvas (`global-canvas.tsx`), and each is mounted only on its page. Earlier setups flickered when a visitor switched quickly between home and contact.
+- **SVG Blueprint:** The about page has a faint CPU schematic behind its text.
+- **Loading:** There are no route-level loading files, because they clash with the page transitions.
