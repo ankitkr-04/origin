@@ -2,7 +2,7 @@
 
 The source of [ankitkr.dev](https://ankitkr.dev), the portfolio of Ankit Kumar, a full-stack engineer who works mostly on backends. It shows projects with their design decisions, experience, skills, resumes and live coding statistics.
 
-![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card, over a 3D scene of glass pieces](docs/home.webp)
+![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card. Behind it, sparks fly to one bright point and leave it as a spiral of blocks that cools from orange to blue](docs/home.webp)
 
 Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, `status` shows the running commit and how fast the database answers, and `ask <question>` answers questions about the work shown here. From a real terminal, `curl -L ankitkr.dev` prints a text card.
 

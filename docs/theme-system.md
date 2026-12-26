@@ -55,8 +55,10 @@ The system uses three fonts: **Archivo** for display and headings, **Geist** for
 
 ## Interactive 3D and blueprints
 
-- **3D Canvas:** The homepage features the "Glass Shards Core Array," a fire and ice shard field with data packets. The contact page uses a Torus-Knot "Strata" ribbon.
-- **Canvas setup:** Leave it as it is. The home scene has its own renderer, the contact ribbon draws into a shared canvas (`global-canvas.tsx`), and each is mounted only on its page. Earlier setups flickered when a visitor switched quickly between home and contact.
+- **Home scene, the commit log:** The headline as a picture. Streams arrive from everywhere at once, one point decides, some streams lose and turn away, and what leaves is one ordered log that cools from ember through violet to ice. The log winds around the status card, whose place it reads from `data-log-anchor`. All movement is calculated on the graphics card from one clock (`commit-log-shaders.ts`): three draw calls, no lights, no glass, no bloom. With reduced motion it is a still picture.
+- **Earlier home scene:** The glass shards are kept as a backup in `glass-shards-scene.tsx`. To bring them back, use `GlassShardsCanvas` instead of `CommitLogCanvas` in `src/app/page.tsx`. Delete the scene that is not used once the choice is final.
+- **Contact scene:** A torus-knot "Strata" ribbon.
+- **Canvas setup:** Leave it as it is. A new scene must be light: no transmission, no post-processing, and no lights that come and go, because each change of their number compiles the shaders again. The home scene has its own renderer, the contact ribbon draws into a shared canvas (`global-canvas.tsx`), and each is mounted only on its page. Earlier setups flickered when a visitor switched quickly between home and contact.
 - **Block scenes:** The commit city on About and the write-ahead log on the StrataDB page are built from plain blocks (`block-stage.tsx`), seen from above without perspective. Hot is new or busy, blue is stored or quiet, and a cooling block passes through violet. They draw frames only while something moves.
 - **SVG Blueprint:** The about page has a faint CPU schematic behind its text.
 - **Loading:** There are no route-level loading files, because they clash with the page transitions.
