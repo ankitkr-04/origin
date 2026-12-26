@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { Reveal } from "@/components/ui/reveal";
 import type { Project } from "@/types/content";
@@ -7,25 +5,17 @@ import type { Project } from "@/types/content";
 type ProjectCaseProps = {
   project: Project;
   index: number;
-  onSelect?: (project: Project) => void;
 };
 
 /** Wide editorial row for flagship projects — links into the case study. */
-export function ProjectCase({ project, index, onSelect }: ProjectCaseProps) {
-  const handleClick = (e: React.MouseEvent) => {
-    if (onSelect) {
-      e.preventDefault();
-      onSelect(project);
-    }
-  };
-
+export function ProjectCase({ project, index }: ProjectCaseProps) {
   return (
     <Reveal>
       <article className="group relative grid gap-8 border-t border-line/60 py-12 md:grid-cols-[1fr_1.4fr] md:py-16">
         <div>
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-xs text-faint">
-              {String(index + 1).padStart(3, "0")}
+              {String(index + 1).padStart(2, "0")}
             </span>
             {project.status === "active" ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ember/30 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-flame uppercase">
@@ -37,7 +27,7 @@ export function ProjectCase({ project, index, onSelect }: ProjectCaseProps) {
           <h3 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">
             <Link
               href={`/projects/${project.slug}`}
-              onClick={handleClick}
+              transitionTypes={["nav"]}
               className="transition-colors group-hover:text-ember"
             >
               {project.name}
@@ -62,7 +52,7 @@ export function ProjectCase({ project, index, onSelect }: ProjectCaseProps) {
           <div className="mt-8 flex gap-6">
             <Link
               href={`/projects/${project.slug}`}
-              onClick={handleClick}
+              transitionTypes={["nav"]}
               className="font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
             >
               Case study →

@@ -1,15 +1,10 @@
-"use client";
-
 import { ProjectCard } from "@/components/projects/project-card";
 import { ProjectCase } from "@/components/projects/project-case";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { useProjectModal } from "@/hooks/use-project-modal";
 import type { Project } from "@/types/content";
 
 export function ProjectList({ projects }: { projects: Project[] }) {
-  const { setActiveProject, modal } = useProjectModal();
-
   const flagshipProjects = projects.filter((p) => p.tier === "flagship");
   const notableProjects = projects.filter((p) => p.tier === "notable");
   const archiveProjects = projects.filter((p) => p.tier === "archive");
@@ -27,12 +22,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           />
           <div>
             {flagshipProjects.map((project, i) => (
-              <ProjectCase
-                key={project.slug}
-                project={project}
-                index={i}
-                onSelect={setActiveProject}
-              />
+              <ProjectCase key={project.slug} project={project} index={i} />
             ))}
           </div>
         </div>
@@ -49,7 +39,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           <div className="grid gap-5 md:grid-cols-2">
             {notableProjects.map((project, i) => (
               <Reveal key={project.slug} delay={i * 80}>
-                <ProjectCard project={project} onSelect={setActiveProject} />
+                <ProjectCard project={project} />
               </Reveal>
             ))}
           </div>
@@ -67,14 +57,12 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           <div className="grid gap-5 md:grid-cols-3">
             {archiveProjects.map((project, i) => (
               <Reveal key={project.slug} delay={i * 80}>
-                <ProjectCard project={project} onSelect={setActiveProject} />
+                <ProjectCard project={project} />
               </Reveal>
             ))}
           </div>
         </div>
       </section>
-
-      {modal}
     </main>
   );
 }
