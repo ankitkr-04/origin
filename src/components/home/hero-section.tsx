@@ -13,7 +13,7 @@ export async function HeroSection() {
   const identity = await getIdentity();
   const achievementStats = await getAchievementStats();
   const education = await getEducation();
-  const { githubData, dsaSolved } = await getSystemMetrics();
+  const { githubData, totalSolved } = await getSystemMetrics();
 
   return (
     <section
@@ -114,10 +114,10 @@ export async function HeroSection() {
 
             <div className="relative mt-3 flex items-center justify-between gap-4 rounded-xl border border-line/40 bg-abyss/40 px-4 py-2.5 transition-colors">
               <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase transition-colors">
-                DSA Problems Solved
+                LeetCode + Codeforces solved
               </span>
               <span className="font-mono text-xs text-flame transition-colors">
-                {dsaSolved}
+                {totalSolved}
               </span>
             </div>
 

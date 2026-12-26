@@ -30,6 +30,12 @@ export interface Experience {
   highlights: string[];
 }
 
+export interface Resume {
+  label: string;
+  fileUrl: string;
+  focusAreas: string[];
+}
+
 export interface AchievementStat {
   value: string;
   label: string;
@@ -68,10 +74,10 @@ export interface Education {
   cgpa: string;
 }
 
-export interface SystemMetrics {
-  dsaSolved: number;
-  leetcodeSolved: number;
-  codeforcesSolved: number;
+/** Null means that the provider could not be reached. */
+export interface SolvedCounts {
+  leetcodeSolved: number | null;
+  codeforcesSolved: number | null;
 }
 
 /** Times are ISO strings; null means unknown. */
