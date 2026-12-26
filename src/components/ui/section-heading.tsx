@@ -20,18 +20,18 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <Reveal className="mb-12 md:mb-16">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
           {index} / {label}
         </span>
         <div className="rule-fade flex-1" />
         {readout ? (
-          <span className="font-mono text-[11px] tracking-[0.2em] text-faint uppercase">
+          <span className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
             {readout}
           </span>
         ) : null}
       </div>
-      <Heading className="type-frozen mt-5 text-2xl text-balance md:text-4xl">
+      <Heading className="type-frozen mt-5 text-[min(1.5rem,8vw)] max-md:leading-[1.33] text-balance md:text-4xl">
         {title}
       </Heading>
     </Reveal>

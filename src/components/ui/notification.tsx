@@ -1,51 +1,29 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { CloseIcon, InfoIcon } from "@/components/icons";
 
+/**
+ * A message in the page that stays until it is dismissed. Put it inside a
+ * `role="status"` element that is there before the message, or screen readers
+ * do not announce it.
+ */
 export function Notification({
   message,
-  icon,
-  duration = 5000,
   onDismiss,
 }: {
   message: string;
-  icon?: React.ReactNode;
-  duration?: number;
-  onDismiss?: () => void;
+  onDismiss: () => void;
 }) {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (duration <= 0) return;
-    const timer = setTimeout(() => {
-      setVisible(false);
-      onDismiss?.();
-    }, duration);
-    return () => clearTimeout(timer);
-  }, [duration, onDismiss]);
-
-  if (!visible) return null;
-
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-3 rounded-full border border-ember/30 bg-abyss px-4 py-2.5 shadow-xl shadow-ember/5">
-        {icon || <InfoIcon width="14" height="14" stroke="#ffb454" />}
-        <span className="font-mono text-xs tracking-wide text-polar">
-          {message}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            setVisible(false);
-            onDismiss?.();
-          }}
-          className="ml-2 rounded-full p-1 text-mist hover:bg-white/10 hover:text-polar transition-colors"
-          aria-label="Dismiss"
-        >
-          <CloseIcon width="12" height="12" />
-        </button>
-      </div>
+    <div className="flex items-center gap-3 rounded-lg border border-ember/30 bg-abyss py-1 pr-1 pl-4">
+      <InfoIcon width="16" height="16" className="shrink-0 text-flame" />
+      <p className="flex-1 py-2 text-sm text-polar">{message}</p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-mist transition-colors hover:text-polar"
+        aria-label="Dismiss"
+      >
+        <CloseIcon width="16" height="16" />
+      </button>
     </div>
   );
 }

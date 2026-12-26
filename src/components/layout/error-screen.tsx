@@ -17,14 +17,14 @@ export function ErrorScreen({ error, retry }: ErrorScreenProps) {
       <h1 className="font-display font-light text-7xl md:text-8xl lg:text-9xl tracking-[0.12em] leading-none my-6 bg-linear-to-b from-flame to-ember bg-clip-text text-transparent select-none">
         500
       </h1>
-      <p className="font-mono text-[11.5px] md:text-xs leading-[1.9] text-faint tracking-wider mb-8 uppercase max-w-lg">
+      <p className="font-mono text-xs leading-[1.9] text-faint tracking-wider mb-8 uppercase max-w-lg">
         core temperature exceeded
         <br />
         state preserved · safe to retry
         {error.digest ? (
           <>
             <br />
-            <span className="opacity-60">fault digest: {error.digest}</span>
+            <span>fault digest: {error.digest}</span>
           </>
         ) : null}
       </p>

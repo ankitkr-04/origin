@@ -20,7 +20,8 @@ export type ButtonProps = BaseProps &
 /**
  * The site's button. Ignite = primary (fire); frost = secondary (quiet
  * cold); stats-* = specialized stats card variants; custom = apply your own classes but get the thermal effect routing.
- * Renders a <Link> for internal routes, an <a> for external URLs, or a <button>.
+ * Renders a <Link> for internal routes, an <a> for files and external URLs, or a
+ * <button>.
  */
 export function Button({
   variant = "ignite",
@@ -51,9 +52,9 @@ export function Button({
     isIgnite && "ignite-btn",
     isFrost && "frost-btn",
     isStatsIgnite &&
-      "group relative flex cursor-pointer items-center justify-between gap-4 rounded border border-line/40 bg-abyss/40 px-4 py-3 transition-colors hover:border-flame/50 hover:bg-flame/5",
+      "group relative flex cursor-pointer flex-wrap items-center justify-between gap-x-4 rounded border border-line/40 bg-abyss/40 px-4 py-3 transition-colors hover:border-flame/50 hover:bg-flame/5",
     isStatsFrost &&
-      "group relative flex cursor-pointer items-center justify-between gap-4 rounded border border-line/40 bg-abyss/40 px-4 py-3 transition-colors hover:border-ice/50 hover:bg-ice/5",
+      "group relative flex cursor-pointer flex-wrap items-center justify-between gap-x-4 rounded border border-line/40 bg-abyss/40 px-4 py-3 transition-colors hover:border-ice/50 hover:bg-ice/5",
     className,
   );
 
@@ -89,7 +90,7 @@ export function Button({
             {text ? (
               <span
                 className={cn(
-                  "font-mono text-[11px] tracking-widest text-mist transition-colors",
+                  "font-mono text-xs tracking-widest text-mist transition-colors",
                   isStatsIgnite && "group-hover:text-flame",
                   isStatsFrost && "group-hover:text-ice",
                 )}
@@ -110,7 +111,10 @@ export function Button({
     </>
   );
 
-  if (href?.startsWith("/")) {
+  // Files and API routes are not pages: the browser fetches them itself.
+  const isFile = href ? /^\/api\/|\.pdf$/.test(href) : false;
+
+  if (href?.startsWith("/") && !isFile) {
     return (
       <Link href={href} transitionTypes={["nav"]} {...(thermalProps as any)}>
         {body}
@@ -123,6 +127,7 @@ export function Button({
     return (
       <a
         href={href}
+        download={isFile || undefined}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         {...(thermalProps as any)}
       >
