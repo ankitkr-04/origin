@@ -35,6 +35,6 @@
     "next-devtools-mcp": "^0.4.2",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^7.1.2"
   }
 }
