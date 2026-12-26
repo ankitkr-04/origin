@@ -9,7 +9,7 @@ import { getResumes } from "@/db/resume";
 import { ResumeNotifier } from "./resume-notifier";
 
 export const metadata = {
-  title: "Resumes — Ankit Kr",
+  title: "Resume",
   description: "Archive of previous resume versions and specialized focuses.",
 };
 
