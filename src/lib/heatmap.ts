@@ -26,6 +26,22 @@ const monthName = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+/** "Jan 2026" where a year begins, otherwise only "Feb". */
+export function monthLabel(date: Date): string {
+  const name = monthName.format(date);
+  return date.getUTCMonth() === 0 ? `${name} ${date.getUTCFullYear()}` : name;
+}
+
+/** The time the days cover, such as "Dec 2025 – Dec 2026". */
+export function describeRange(days: HeatmapDay[]): string {
+  const first = days[0];
+  const last = days.at(-1);
+  if (!first || !last) return "";
+  const withYear = (date: Date) =>
+    `${monthName.format(date)} ${date.getUTCFullYear()}`;
+  return `${withYear(new Date(first.date))} – ${withYear(new Date(last.date))}`;
+}
+
 /** Groups the days by month, so that the months can stand apart in the grid. */
 export function groupByMonth(days: HeatmapDay[]): HeatmapMonth[] {
   const months: HeatmapMonth[] = [];
@@ -36,7 +52,7 @@ export function groupByMonth(days: HeatmapDay[]): HeatmapMonth[] {
 
     let month = months.at(-1);
     if (month?.id !== id) {
-      month = { id, name: monthName.format(date), weeks: [] };
+      month = { id, name: monthLabel(date), weeks: [] };
       months.push(month);
     }
     if (month.weeks.length === 0 || weekday === 0) {

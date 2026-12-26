@@ -1,7 +1,7 @@
 import { CommitCity } from "@/components/about/commit-city";
 import { HeatmapTooltip } from "@/components/about/heatmap-tooltip";
 import type { GithubStats } from "@/lib/api/github";
-import { groupByMonth, heatLevel, toDays } from "@/lib/heatmap";
+import { describeRange, groupByMonth, heatLevel, toDays } from "@/lib/heatmap";
 import { cn } from "@/lib/utils";
 
 /** From cold to hot, by `heatLevel`. */
@@ -40,7 +40,7 @@ export function GithubHeatmap({ stats }: { stats: GithubStats }) {
     <div className="relative mt-8 w-full overflow-hidden rounded-lg border border-line/70 bg-abyss p-6">
       <div className="mb-4 flex items-center justify-between border-b border-line/40 pb-4 md:mb-6">
         <h2 className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
-          GitHub Heatmap (Last 12 Months)
+          GitHub Heatmap, {describeRange(days)}
         </h2>
         <span className="hidden font-mono text-xs text-polar md:inline-block">
           {stats.totalContributions} contributions

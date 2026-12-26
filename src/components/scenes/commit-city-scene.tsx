@@ -1,10 +1,20 @@
 "use client";
 
-import { OrthographicCamera } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
-import { describeDay, type HeatmapDay, heatLevel } from "@/lib/heatmap";
+import {
+  FittedCamera,
+  type Label,
+  LabelPlacer,
+  shadedBox,
+} from "@/components/scenes/block-stage";
+import {
+  describeDay,
+  type HeatmapDay,
+  heatLevel,
+  monthLabel,
+} from "@/lib/heatmap";
 
 /** From cold to hot, the same steps as the squares of the grid. */
 const COLORS = ["#1c2c44", "#3f9fd0", "#a06ae0", "#ffb454", "#ff6b3d"].map(
@@ -14,14 +24,8 @@ const SELECTED = new THREE.Color("#ffffff");
 
 const SIZE = 0.78; // of a building; one day is one unit
 const TURN = -0.32; // the streets run a little into the distance
-const TILT = 0.56;
 const RISE_SECONDS = 0.5;
 const WAVE_SECONDS = 0.9;
-
-const monthName = new Intl.DateTimeFormat("en", {
-  month: "short",
-  timeZone: "UTC",
-});
 
 /** Tall enough to see one commit, and a day with fifty does not hide the rest. */
 const heightOf = (count: number) =>
@@ -41,17 +45,6 @@ function placeDays(days: HeatmapDay[]): Place[] {
   }));
 }
 
-/** A box standing on the ground, darker towards the street. */
-function buildingGeometry() {
-  const box = new THREE.BoxGeometry(SIZE, 1, SIZE).translate(0, 0.5, 0);
-  const position = box.getAttribute("position");
-  const shade = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) {
-    shade.fill(position.getY(i) > 0.5 ? 1 : 0.32, i * 3, i * 3 + 3);
-  }
-  return box.setAttribute("color", new THREE.BufferAttribute(shade, 3));
-}
-
 function Buildings({
   places,
   selected,
@@ -68,7 +61,7 @@ function Buildings({
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    const geometry = buildingGeometry();
+    const geometry = shadedBox(SIZE, 1, SIZE);
     mesh.geometry = geometry;
     return () => geometry.dispose();
   }, []);
@@ -122,63 +115,6 @@ function Buildings({
   );
 }
 
-/** Keeps the whole year in view at every width. */
-function FittedCamera({ weeks }: { weeks: number }) {
-  const { width, height } = useThree((state) => state.size);
-  const zoom = Math.min(width / (weeks + 3), height / 17);
-  return (
-    <OrthographicCamera
-      makeDefault
-      zoom={zoom}
-      near={0.1}
-      far={200}
-      position={[0, Math.sin(TILT) * 60, Math.cos(TILT) * 60]}
-      onUpdate={(camera) => camera.lookAt(0, 1.2, 0)}
-    />
-  );
-}
-
-type Label = { key: string; text: string; at: [number, number, number] };
-
-/**
- * Moves plain page elements to their points in the city. They are ordinary
- * text over the canvas, because one React tree inside another breaks when the
- * scene is taken away.
- */
-function LabelPlacer({
-  labels,
-  parent,
-}: {
-  labels: Label[];
-  parent: RefObject<HTMLDivElement | null>;
-}) {
-  const camera = useThree((state) => state.camera);
-  const { width, height } = useThree((state) => state.size);
-
-  useFrame(() => {
-    const point = new THREE.Vector3();
-    const turn = new THREE.Euler(0, TURN, 0);
-    labels.forEach(({ at }, i) => {
-      const element = parent.current?.children[i];
-      if (!(element instanceof HTMLElement)) return;
-      point
-        .set(...at)
-        .applyEuler(turn)
-        .project(camera);
-      const half = (element.firstElementChild?.clientWidth ?? 0) / 2 + 2;
-      const x = THREE.MathUtils.clamp(
-        ((point.x + 1) / 2) * width,
-        half,
-        Math.max(half, width - half),
-      );
-      const y = ((1 - point.y) / 2) * height;
-      element.style.translate = `${x}px ${y}px`;
-      element.style.visibility = "visible";
-    });
-  });
-  return null;
-}
-
 export interface CommitCitySceneProps {
   days: HeatmapDay[];
   selected: number | null;
@@ -201,7 +137,7 @@ export default function CommitCityScene({
     .filter(({ date }) => date.endsWith("-01"))
     .map(({ date, x }) => ({
       key: date,
-      text: monthName.format(new Date(date)),
+      text: monthLabel(new Date(date)),
       at: [x, 0, 4.6],
     }));
   if (chosen) {
@@ -223,13 +159,13 @@ export default function CommitCityScene({
         gl={{ antialias: true, alpha: true }}
         flat
       >
-        <FittedCamera weeks={weeks} />
+        <FittedCamera width={weeks + 3} height={17} lookAt={[0, 1.2, 0]} />
         <ambientLight intensity={1.5} />
         <directionalLight position={[-12, 18, 14]} intensity={2.2} />
         <group rotation-y={TURN}>
           <Buildings places={places} selected={selected} onSelect={onSelect} />
         </group>
-        <LabelPlacer labels={labels} parent={labelsRef} />
+        <LabelPlacer labels={labels} parent={labelsRef} turn={TURN} />
       </Canvas>
       <div
         ref={labelsRef}
