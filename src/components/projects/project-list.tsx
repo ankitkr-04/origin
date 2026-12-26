@@ -19,6 +19,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <SectionHeading
+            as="h1"
             index="001"
             label="Flagship"
             title="The systems shelf"

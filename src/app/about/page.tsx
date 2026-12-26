@@ -50,7 +50,12 @@ export default async function AboutPage() {
           <CpuSchematic />
 
           <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <SectionHeading index="001" label="About" title={identity.name} />
+            <SectionHeading
+              as="h1"
+              index="001"
+              label="About"
+              title={identity.name}
+            />
             <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
               <Reveal>
                 <div className="space-y-5">

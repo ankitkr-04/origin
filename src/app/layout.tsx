@@ -73,9 +73,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <TerminalPalette />
         </Suspense>
-        <Suspense fallback={children}>
-          <PageTransition>{children}</PageTransition>
-        </Suspense>
+        <PageTransition>{children}</PageTransition>
         <Grain />
         <SpeedInsights />
         {env.ENABLE_WEB_VITALS_ATTRIBUTION ? <WebVitalsReporter /> : null}

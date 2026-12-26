@@ -30,6 +30,7 @@ export default async function ResumePage() {
         <section className="relative py-16 md:py-24 overflow-hidden">
           <div className="mx-auto max-w-4xl px-5 md:px-8">
             <SectionHeading
+              as="h1"
               index="001"
               label="Resume"
               title="Version History"
