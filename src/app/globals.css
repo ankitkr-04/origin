@@ -690,7 +690,7 @@ h3 {
 }
 
 /* The forge on /projects. On a phone it stays below the bar while the texts
-   pass under it; from 1024 px it fills everything right of the texts. */
+   pass under it; from 1024 px it fills the right half, below the edge of the texts. */
 .forge-stage {
   --stage: 34svh;
   position: relative;
@@ -729,7 +729,7 @@ h3 {
     position: sticky;
     top: 3.5rem;
     grid-row: 1 / span 2;
-    grid-column: 2;
+    grid-column: 7 / -1;
     margin-inline: 0 calc(min(0px, (72rem - 100vw) / 2) - 2rem);
     border: 0;
     background: none;

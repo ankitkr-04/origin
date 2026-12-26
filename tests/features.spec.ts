@@ -74,8 +74,8 @@ test("the forge stays in view and shows the project that is read", async ({
   await page.goto("/projects");
   const stage = page.locator(".forge-stage");
   await page
-    .getByRole("link", { name: "StrataDB", exact: true })
-    .last()
+    .getByRole("navigation", { name: "Projects on this page" })
+    .getByRole("link", { name: "StrataDB" })
     .click();
   await expect(page).toHaveURL(/#stratadb$/);
   await expect(stage.locator(".forge-caption")).toHaveText("StrataDB");

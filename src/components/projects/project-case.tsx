@@ -37,7 +37,9 @@ export function ProjectCase({
               </span>
             ) : null}
           </div>
-          <Heading className="mt-3 font-display text-[min(1.875rem,9vw)] max-md:leading-[1.2] font-bold tracking-tight md:text-4xl">
+          <Heading
+            className={`mt-3 font-display text-[min(1.875rem,9vw)] max-md:leading-[1.2] font-bold tracking-tight md:text-4xl ${stacked ? "lg:w-max lg:text-5xl" : ""}`}
+          >
             <Link
               href={`/projects/${project.slug}`}
               transitionTypes={["nav"]}
@@ -47,7 +49,9 @@ export function ProjectCase({
             </Link>
           </Heading>
           <p className="mt-2 font-mono text-xs text-mist">{project.stack}</p>
-          <p className="mt-4 text-lg text-balance text-polar/90">
+          <p
+            className={`mt-4 text-lg text-balance text-polar/90 ${stacked ? "lg:text-xl" : ""}`}
+          >
             {project.tagline}
           </p>
 
@@ -74,7 +78,7 @@ export function ProjectCase({
           </div>
         </div>
 
-        <div>
+        <div className={stacked ? "max-w-xl" : ""}>
           <p className="leading-relaxed text-mist">{project.summary}</p>
           <ul className="mt-6 space-y-3">
             {project.highlights.map((highlight) => (

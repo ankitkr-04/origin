@@ -15,7 +15,8 @@ const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Lays the projects out beside the forge. The project that crosses the middle
- * of the window is the one on the anvil. The texts stay complete without it.
+ * of the window is the one on the anvil. The texts stay complete without it. On
+ * a wide screen they lie over the edge of the wheel, so that both are one.
  */
 export function ProjectForge({
   projects,
@@ -57,8 +58,10 @@ export function ProjectForge({
   const project = projects[index];
 
   return (
-    <div className="mx-auto max-w-6xl px-5 md:px-8 lg:grid lg:grid-cols-2 lg:gap-x-12">
-      {intro}
+    <div className="mx-auto max-w-6xl px-5 md:px-8 lg:grid lg:grid-cols-12">
+      <div className="lg:relative lg:z-20 lg:col-span-9 lg:col-start-1 lg:row-start-1">
+        {intro}
+      </div>
 
       <div className="forge-stage">
         <div className="absolute inset-0" aria-hidden>
@@ -67,7 +70,7 @@ export function ProjectForge({
           />
           <ForgeCanvas works={works} work={wanted.work} wanted={wanted} />
         </div>
-        <div className="pointer-events-none absolute inset-x-5 bottom-3 md:inset-x-8 lg:right-24 lg:bottom-6 lg:left-0">
+        <div className="pointer-events-none absolute inset-x-5 bottom-3 md:inset-x-8 lg:right-24 lg:bottom-6 lg:left-36">
           <p
             className="flex justify-between gap-4 font-mono text-xs text-mist"
             aria-hidden
@@ -102,7 +105,10 @@ export function ProjectForge({
         </div>
       </div>
 
-      <div ref={list} className="lg:col-start-1">
+      <div
+        ref={list}
+        className="lg:relative lg:z-20 lg:col-span-7 lg:col-start-1 lg:row-start-2"
+      >
         {children}
       </div>
     </div>

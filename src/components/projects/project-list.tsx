@@ -1,6 +1,5 @@
 import { ProjectCase } from "@/components/projects/project-case";
 import { ProjectForge } from "@/components/projects/project-forge";
-import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Project, ProjectTier } from "@/types/content";
 
@@ -43,14 +42,15 @@ export function ProjectList({ projects }: { projects: Project[] }) {
       <ProjectForge
         projects={ordered.map(({ slug, name, tier }) => ({ slug, name, tier }))}
         intro={
-          <Reveal className="py-14 md:py-20">
+          // No Reveal: the first text must not wait for scripts.
+          <div className="hero-ignite py-14 md:py-20 lg:pt-24">
             <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
               Projects · {ordered.length}
             </p>
-            <h1 className="type-cool mt-6 text-[min(2.25rem,11vw)] leading-[1.06] text-balance md:text-5xl xl:text-6xl">
+            <h1 className="type-cool mt-6 text-[min(2.25rem,11vw)] leading-[1.06] text-balance md:text-5xl lg:text-6xl xl:text-7xl">
               What I built, from <em className="type-molten">hot</em> to cold.
             </h1>
-          </Reveal>
+          </div>
         }
       >
         {sections.map((section, i) => (
