@@ -8,7 +8,7 @@ export async function AchievementsSection() {
   return (
     <section
       id="achievements"
-      className="scroll-mt-14 border-t border-line/60 bg-abyss/40 py-20 md:py-28"
+      className="relative z-10 border-t border-line/60 bg-abyss/80 py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeading
