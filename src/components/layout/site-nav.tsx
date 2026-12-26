@@ -2,13 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  ChevronIcon,
-  DownloadIcon,
-  GithubIcon,
-  ListIcon,
-} from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
+import { DownloadIcon, GithubIcon, ListIcon } from "@/components/icons";
+import { ResumeMenu } from "@/components/layout/resume-menu";
 import { BrandLogo } from "@/components/ui/brand-logo";
 
 const navLinks = [
@@ -20,21 +16,32 @@ const navLinks = [
 export function SiteNav({ githubUrl }: { githubUrl: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => setMenuOpen(false);
 
-  // Close menus on navigation.
+  // Close the menu on navigation.
   useEffect(() => {
-    if (pathname) {
-      setMenuOpen(false);
-      setResumeMenuOpen(false);
-    }
+    if (pathname) setMenuOpen(false);
   }, [pathname]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-void/70 backdrop-blur-md">
+    // biome-ignore lint/a11y/noStaticElementInteractions: closes the phone menu on Escape and when focus moves on
+    <header
+      className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-void/70 backdrop-blur-md"
+      onBlur={(e) => {
+        const next = e.relatedTarget;
+        if (next && !e.currentTarget.contains(next)) closeMenu();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && menuOpen) {
+          closeMenu();
+          menuButtonRef.current?.focus();
+        }
+      }}
+    >
       <nav
         aria-label="Primary"
         className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:px-8"
@@ -42,8 +49,8 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
         <Link
           href="/"
           transitionTypes={["nav"]}
-          className="flex items-center gap-2.5"
-          aria-label="Ankit Kumar — home"
+          className="flex min-h-11 min-w-11 items-center gap-2.5"
+          aria-label="Ankit Kr, home"
         >
           <BrandLogo />
           <span className="type-frozen text-[13px] tracking-[0.16em] leading-none hidden sm:inline translate-y-px">
@@ -68,52 +75,7 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: Used to detect click outside dropdown via onBlur */}
-          <div
-            className="relative hidden md:block outline-none"
-            tabIndex={-1}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                setResumeMenuOpen(false);
-              }
-            }}
-          >
-            <button
-              type="button"
-              aria-expanded={resumeMenuOpen}
-              onClick={() => setResumeMenuOpen((open) => !open)}
-              className={`flex items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs tracking-wider transition-colors ${
-                resumeMenuOpen || isActive("/resume")
-                  ? "border-ember text-ember"
-                  : "border-line text-polar hover:border-ember hover:text-ember"
-              }`}
-            >
-              Resume
-              <ChevronIcon
-                width="12"
-                height="12"
-                className={`transition-transform duration-200 ${resumeMenuOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {resumeMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-line/60 bg-void/90 p-2 shadow-xl backdrop-blur-md flex flex-col gap-1 z-50">
-                <a
-                  href="/api/resume/latest"
-                  className="flex items-center gap-2 rounded px-3 py-2 font-mono text-xs tracking-wider text-polar transition-colors hover:bg-white/5"
-                >
-                  <DownloadIcon width="14" height="14" />
-                  Download latest
-                </a>
-                <Link
-                  href="/resume"
-                  className="flex items-center gap-2 rounded px-3 py-2 font-mono text-xs tracking-wider text-mist transition-colors hover:bg-white/5 hover:text-polar"
-                >
-                  <ListIcon width="14" height="14" />
-                  View all versions
-                </Link>
-              </div>
-            )}
-          </div>
+          <ResumeMenu active={isActive("/resume")} />
 
           <a
             href={githubUrl}
@@ -123,12 +85,13 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
             className="hidden items-center gap-2 rounded-full border border-line px-4 py-1.5 font-mono text-xs tracking-wider text-polar transition-colors hover:border-ember hover:text-ember md:flex"
           >
             GitHub
-            <GithubIcon width="14" height="14" />
+            <GithubIcon width="14" height="14" className="text-polar" />
           </a>
 
           {/* Mobile Icon Buttons */}
           <a
             href="/api/resume/latest"
+            download
             aria-label="Download resume"
             className="flex size-11 items-center justify-center rounded-full border border-line text-polar transition-colors hover:border-ember hover:text-ember md:hidden"
           >
@@ -143,9 +106,10 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
             className="flex size-11 items-center justify-center rounded-full border border-line text-polar transition-colors hover:border-ember hover:text-ember md:hidden"
           >
             <span className="sr-only">GitHub profile</span>
-            <GithubIcon width="18" height="18" />
+            <GithubIcon width="18" height="18" className="text-polar" />
           </a>
           <button
+            ref={menuButtonRef}
             type="button"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -164,13 +128,17 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
       </nav>
 
       {menuOpen ? (
-        <div id="mobile-menu" className="border-t border-line/60 md:hidden">
+        <div
+          id="mobile-menu"
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-line/60 bg-void/80 md:hidden"
+        >
           <div className="flex flex-col gap-1 px-5 py-4">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 transitionTypes={["nav"]}
+                onClick={closeMenu}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 className={`rounded px-2 py-3 font-mono text-sm tracking-[0.2em] uppercase ${
                   isActive(link.href) ? "text-flame" : "text-mist"
@@ -182,6 +150,7 @@ export function SiteNav({ githubUrl }: { githubUrl: string }) {
             <Link
               href="/resume"
               transitionTypes={["nav"]}
+              onClick={closeMenu}
               aria-current={isActive("/resume") ? "page" : undefined}
               className={`flex items-center gap-2 rounded px-2 py-3 font-mono text-sm tracking-[0.2em] uppercase ${
                 isActive("/resume") ? "text-flame" : "text-mist"
