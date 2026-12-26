@@ -1,43 +1,25 @@
 import type { MetadataRoute } from "next";
-import { getProjects } from "@/db/projects";
+import { getLastModified } from "@/db/last-modified";
 import { siteConfig } from "@/lib/site-config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const projects = await getProjects();
-  const baseUrl = siteConfig.url;
-
-  const projectUrls = projects.map((p) => ({
-    url: `${baseUrl}/projects/${p.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
+  const modified = await getLastModified();
+  const { url } = siteConfig;
 
   return [
+    { url, lastModified: modified.home, priority: 1.0 },
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
+      url: `${url}/projects`,
+      lastModified: modified.projects,
       priority: 0.9,
     },
-    ...projectUrls,
+    { url: `${url}/about`, lastModified: modified.about, priority: 0.8 },
+    { url: `${url}/resume`, lastModified: modified.resume, priority: 0.8 },
+    { url: `${url}/contact`, lastModified: modified.contact, priority: 0.8 },
+    ...Object.entries(modified.project).map(([slug, lastModified]) => ({
+      url: `${url}/projects/${slug}`,
+      lastModified,
+      priority: 0.7,
+    })),
   ];
 }
