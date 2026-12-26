@@ -10,64 +10,33 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { REDUCED_MOTION, useMediaQuery } from "@/hooks/use-media-query";
 
-export default function GlassShardsScene({
-  isVisible = true,
-}: {
-  isVisible?: boolean;
-}) {
+export default function GlassShardsScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useMediaQuery(REDUCED_MOTION);
 
-  const isVisibleRef = useRef(isVisible);
   const isPausedRef = useRef(false);
   const lastTimeRef = useRef(performance.now());
   const lastVisibleTimeRef = useRef(performance.now());
   const animateRef = useRef<((time: number) => void) | null>(null);
-  const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         isPausedRef.current = true;
-      } else if (isVisibleRef.current) {
+      } else if (isPausedRef.current) {
         isPausedRef.current = false;
         lastTimeRef.current = performance.now();
         lastVisibleTimeRef.current = performance.now();
-        if (animateRef.current && !pauseTimeoutRef.current) {
+        if (animateRef.current) {
           requestAnimationFrame(animateRef.current);
         }
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    isVisibleRef.current = isVisible;
-    if (isVisible) {
-      if (pauseTimeoutRef.current) {
-        clearTimeout(pauseTimeoutRef.current);
-        pauseTimeoutRef.current = null;
-      }
-      if (isPausedRef.current && animateRef.current) {
-        isPausedRef.current = false;
-        lastTimeRef.current = performance.now();
-        lastVisibleTimeRef.current = performance.now();
-        requestAnimationFrame(animateRef.current);
-      }
-    } else {
-      if (!pauseTimeoutRef.current) {
-        pauseTimeoutRef.current = setTimeout(() => {
-          isPausedRef.current = true;
-          pauseTimeoutRef.current = null;
-        }, 1400);
-      }
-    }
-    return () => {
+    return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      if (pauseTimeoutRef.current) {
-        clearTimeout(pauseTimeoutRef.current);
-      }
-    };
-  }, [isVisible]);
+  }, []);
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
@@ -401,7 +370,7 @@ export default function GlassShardsScene({
     let revealed = false;
 
     function animate(time: number) {
-      if (!isVisibleRef.current && isPausedRef.current) {
+      if (isPausedRef.current) {
         return;
       }
       animationFrameId = requestAnimationFrame(animate);
@@ -453,14 +422,10 @@ export default function GlassShardsScene({
 
     animateRef.current = animate;
 
-    if (isVisibleRef.current) {
-      isPausedRef.current = false;
-      lastTimeRef.current = performance.now();
-      lastVisibleTimeRef.current = performance.now();
-      animationFrameId = requestAnimationFrame(animate);
-    } else {
-      isPausedRef.current = true;
-    }
+    isPausedRef.current = false;
+    lastTimeRef.current = performance.now();
+    lastVisibleTimeRef.current = performance.now();
+    animationFrameId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(animationFrameId);

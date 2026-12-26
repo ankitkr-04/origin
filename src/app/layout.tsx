@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -8,30 +7,10 @@ import { HeatLens } from "@/components/layout/heat-lens";
 import { Interactions } from "@/components/layout/interactions";
 import { PageTransition } from "@/components/layout/page-transition";
 import { ReaderBar } from "@/components/layout/reader-bar";
-import { env } from "@/lib/env";
-import { siteConfig } from "@/lib/site-config";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// Display face. The wdth axis (62–125%) is what enables temperature
-// typography: expanded-light "frozen" headings, condensed-black "molten"
-// emphasis — see .type-frozen / .type-molten in globals.css.
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
-  style: ["normal", "italic"],
-});
-
 import { getIdentity, getSocialLinks } from "@/db/identity";
+import { env } from "@/lib/env";
+import { fontVariables } from "@/lib/fonts";
+import { siteConfig } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [identity, socialLinks] = await Promise.all([
@@ -75,8 +54,6 @@ export const viewport: Viewport = {
   themeColor: "#04070d",
 };
 
-import { GlobalCanvas } from "@/components/layout/global-canvas";
-import { GlassShardsCanvas } from "@/components/scenes/glass-shards-canvas";
 import { TerminalPalette } from "@/components/ui/terminal-palette";
 import { WebVitalsReporter } from "@/components/web-vitals";
 
@@ -84,11 +61,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable}`}
-      data-scroll-behavior="smooth"
-    >
+    <html lang="en" className={fontVariables} data-scroll-behavior="smooth">
       <body className="bg-void text-polar antialiased">
         {/* usePathname (for the nav flash) is request data under
             cacheComponents — it must resolve inside a Suspense boundary */}
@@ -97,10 +70,6 @@ export default function RootLayout({
         </Suspense>
         <HeatLens />
         <Interactions />
-        <GlobalCanvas />
-        <Suspense fallback={null}>
-          <GlassShardsCanvas />
-        </Suspense>
         <Suspense fallback={null}>
           <TerminalPalette />
         </Suspense>

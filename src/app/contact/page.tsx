@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
+import { GlobalCanvas } from "@/components/scenes/global-canvas";
 import { StrataCanvas } from "@/components/scenes/strata-canvas";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
@@ -23,6 +24,7 @@ export default async function ContactPage() {
 
   return (
     <>
+      <GlobalCanvas />
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="relative flex min-h-svh flex-col pt-14">
         <div
