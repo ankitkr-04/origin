@@ -2,64 +2,69 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { WalDiagram } from "@/components/projects/wal-diagram";
+import { FlowDiagram } from "@/components/projects/flow-diagram";
+import { walFlow } from "@/components/projects/project-flows";
 import { SceneBoundary } from "@/components/scenes/scene-boundary";
+import type { WalVisualizerSceneProps } from "@/components/scenes/wal-visualizer-scene";
 import { Button } from "@/components/ui/button";
 import { REDUCED_MOTION, useMediaQuery } from "@/hooks/use-media-query";
 
-const Scene = dynamic(
+const Scene = dynamic<WalVisualizerSceneProps>(
   () => import("@/components/scenes/wal-visualizer-scene"),
-  {
-    ssr: false,
-  },
+  { ssr: false },
 );
 
+const RECORDS_PER_CLICK = 8;
+
+/** The write-ahead log in motion, or as a drawing where motion is not wanted. */
 export function WalVisualizer() {
   const reducedMotion = useMediaQuery(REDUCED_MOTION);
-  const [epoch, setEpoch] = useState(1);
-  const [appendCounter, setAppendCounter] = useState(0);
+  const [records, setRecords] = useState(0);
+  const [counts, setCounts] = useState({ inMemory: 0, inLog: 0 });
 
-  const handleAppend = () => {
-    setAppendCounter((prev) => prev + 1);
-  };
-
-  if (reducedMotion) {
-    return <WalDiagram reason="(Reduced motion active)" />;
-  }
+  const drawing = <FlowDiagram id="wal" flow={walFlow} />;
+  if (reducedMotion) return drawing;
 
   return (
     <SceneBoundary
-      fallback={<WalDiagram reason="(3D is not available in this browser)" />}
+      fallback={drawing}
       pending={
-        <div className="h-[480px] rounded-xl border border-line bg-[#02050a]" />
+        <div className="h-[30rem] rounded-xl border border-line bg-abyss/60" />
       }
     >
-      <figure>
-        <div className="relative h-[480px] w-full overflow-hidden rounded-xl border border-line bg-[#02050a] shadow-xl">
-          <div aria-hidden className="size-full">
-            <Scene appendCounter={appendCounter} onEpochChange={setEpoch} />
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center justify-between gap-4 border-t border-line bg-void/60 p-4 backdrop-blur-md sm:flex-row">
-            <p className="flex flex-col">
-              <span className="font-mono text-xs tracking-[0.2em] text-mist uppercase">
-                Ring Buffer
-              </span>
-              <span role="status" className="font-mono text-xs text-polar">
-                Epoch Cursor:{" "}
-                <span className="font-bold text-ember">{epoch}</span>
-              </span>
-            </p>
-
-            <Button variant="ignite" onClick={handleAppend}>
-              Append Record
-            </Button>
-          </div>
+      <figure className="overflow-hidden rounded-xl border border-line bg-abyss/60">
+        <div aria-hidden className="h-56 sm:h-96">
+          <Scene records={records} onCounts={setCounts} />
         </div>
-        <figcaption className="mt-3 text-sm text-mist">
-          The write-ahead log as a ring of 16 slots. Each record goes into the
-          next slot: orange while it is written, yellow once it is sealed. When
-          the ring is full, all slots turn green as they are flushed.
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line/60 p-4">
+          <dl className="flex gap-8">
+            <div>
+              <dt className="text-xs text-mist">Records in memory</dt>
+              <dd className="font-display text-2xl font-bold text-flame">
+                {counts.inMemory}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-mist">Written to the log</dt>
+              <dd className="font-display text-2xl font-bold text-ice">
+                {counts.inLog}
+              </dd>
+            </div>
+          </dl>
+          <Button
+            variant="ignite"
+            onClick={() => setRecords((now) => now + RECORDS_PER_CLICK)}
+          >
+            Write {RECORDS_PER_CLICK} records
+          </Button>
+        </div>
+
+        <figcaption className="border-t border-line/60 px-4 py-3 text-sm leading-relaxed text-mist">
+          Each writer fills its own block, so no two threads share one. A full
+          block is sealed and waits in a lock-free queue for the flusher, the
+          only thread that writes the file. The log segments are there before
+          anything is written. Simplified: a real block holds 4 or 16 KB.
         </figcaption>
       </figure>
     </SceneBoundary>

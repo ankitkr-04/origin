@@ -1,5 +1,45 @@
 import type { Flow } from "@/components/projects/flow-diagram";
 
+/** StrataDB's write-ahead log, where the 3D scene is not shown. */
+export const walFlow: Flow = {
+  description:
+    "Three writer threads each fill their own block in memory. A full block is sealed and goes through a lock-free queue to one flusher thread. The flusher is the only one that writes, into log segments that were created ahead of time.",
+  caption:
+    "Each writer fills its own block, so no two threads share one. The flusher is the only thread that writes the file.",
+  nodes: [
+    {
+      id: "writers",
+      title: "Writers",
+      lines: ["each thread fills", "its own block"],
+      at: [0, 0],
+      tone: "hot",
+    },
+    {
+      id: "queue",
+      title: "Queue",
+      lines: ["lock-free, for", "sealed blocks"],
+      at: [1, 0],
+    },
+    {
+      id: "flusher",
+      title: "Flusher",
+      lines: ["the only thread", "that writes"],
+      at: [2, 0],
+    },
+    {
+      id: "log",
+      title: "Log segments",
+      lines: ["created ahead", "of time"],
+      at: [3, 0],
+    },
+  ],
+  edges: [
+    { from: "writers", to: "queue" },
+    { from: "queue", to: "flusher" },
+    { from: "flusher", to: "log" },
+  ],
+};
+
 /** One picture for each project that has one, by slug. Taken from its README. */
 export const projectFlows: Record<string, Flow> = {
   ticketledger: {
