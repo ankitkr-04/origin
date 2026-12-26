@@ -4,7 +4,7 @@ The source of [ankitkr.dev](https://ankitkr.dev), the portfolio of Ankit Kumar, 
 
 ![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card, over a 3D scene of glass pieces](docs/home.webp)
 
-Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, and `status` shows the running commit, the build time and how fast the database answers.
+Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, `status` shows the running commit and how fast the database answers, and `ask <question>` answers questions about the work shown here. From a real terminal, `curl -L ankitkr.dev` prints a text card.
 
 ## Built with
 
@@ -49,6 +49,7 @@ Only `DATABASE_URL` is required. [`.env.example`](.env.example) lists them all.
 | `DATABASE_URL` | Neon connection string | Every page and the build fail |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | Reads the contribution calendar | The GitHub numbers and the heatmap are hidden |
 | `REVALIDATE_SECRET` | Protects `/api/revalidate` | That route refuses every request |
+| `GEMINI_API_KEY` | Words the answers of `ask` in the terminal | `ask` shows the closest facts instead |
 | `NEXT_PUBLIC_SITE_URL` | Address used in the sitemap and in link previews | `https://ankitkr.dev` |
 | `ENABLE_WEB_VITALS_ATTRIBUTION` | `true` turns on detailed loading measurements | Off |
 
@@ -59,6 +60,8 @@ Only `DATABASE_URL` is required. [`.env.example`](.env.example) lists them all.
 | `pnpm dev` | Development server |
 | `pnpm build`, then `pnpm start` | Production build, then serve it |
 | `pnpm lint` | Check the code with Biome |
+| `pnpm test` | Unit tests |
+| `pnpm test:browser` | Browser tests with accessibility checks, against the production build. Needs Chrome |
 | `pnpm format` | Format the code with Biome |
 | `pnpm seed` | Write the content to the development database |
 
@@ -68,7 +71,7 @@ If a file `.env.production` exists, a local production build uses its database. 
 
 ## Change the content
 
-Projects, experience, skills, education and the introduction live in [`scripts/seed-data.ts`](scripts/seed-data.ts). Do not edit them in the database. Headings and page descriptions are in the page files, and the resume PDFs are in `public/resume/`.
+Projects, experience, skills, education and the introduction live in [`scripts/seed-data.ts`](scripts/seed-data.ts), with the projects in `seed-projects.ts` and the lessons and articles in `seed-writing.ts` beside it. The pages for each kind of job are set in [`src/lib/roles.ts`](src/lib/roles.ts). Do not edit them in the database. Headings and page descriptions are in the page files, and the resume PDFs are in `public/resume/`.
 
 ```bash
 pnpm seed --diff          # show what would change in .env's database
@@ -92,12 +95,15 @@ The first visit after that still gets the old page and starts the refresh; later
 
 - **Queries are cached, not pages.** Content is tagged by kind (projects, profile, resume) and kept for days. GitHub numbers have their own tag and can refresh every hour.
 - **A broken provider does not break the site.** GitHub, LeetCode and Codeforces can each fail alone. The page then hides that number, or shows an older value from the database or the rounded "300+" for solved problems.
-- **3D is decoration.** Every page works without WebGL. A scene that fails to load or crashes is replaced and the text stays.
+- **The model words, code decides.** For `ask`, code picks the facts from the database, a model puts them into a sentence, and code compares every number and name with those facts. If something does not match, the facts themselves are shown. Each visitor and each day has a limit.
+- **The race lab is a state machine.** The TicketLedger page replays two people booking one seat. All steps are calculated by plain, tested functions in [`src/lib/race-lab`](src/lib/race-lab); the interface only shows them.
+- **3D is never needed.** Every page works without WebGL. A scene that fails to load or crashes is replaced by a drawing or by nothing, and the text stays.
 - **The look follows one rule:** cold is the resting state, heat is attention. [The Thermal theme system](docs/theme-system.md) explains colours, type, motion and readability.
 
 ## Known limits
 
-- There are no automated browser tests yet. Lint, type check and build run before each commit.
+- The tests run by hand. Only lint, type check and build run before each commit.
+- `ask` checks numbers and names, not meaning, so a wrong sentence made of the right words can pass.
 - The 3D scenes have no pause button, and the home scene still moves slowly when the visitor asks for reduced motion.
 - Tested in Chrome only. Firefox, Safari and screen readers have not been tried.
 
