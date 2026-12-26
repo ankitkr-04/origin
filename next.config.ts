@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
-  cacheComponents: true, // required for 'use cache' in src/db/queries.ts
+  cacheComponents: true, // required for 'use cache' in src/db
+  // Keeps the pre-16.3 link prefetching. Next's next major version turns this on.
+  partialPrefetching: false,
   experimental: {
-    viewTransition: true,
-    webVitalsAttribution: ["CLS", "FCP", "FID", "LCP", "TTFB"],
+    webVitalsAttribution: ["CLS", "FCP", "INP", "LCP", "TTFB"],
   },
 };
 
