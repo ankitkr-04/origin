@@ -67,6 +67,12 @@ export function TerminalSession({
         entry.id === id ? { id, command, ...result } : entry,
       ),
     );
+    if (result.download) {
+      const link = document.createElement("a");
+      link.href = result.download;
+      link.download = "";
+      link.click();
+    }
     const path = result.goTo;
     if (path) setTimeout(() => onOpenPage(path), READ_MS);
   };
