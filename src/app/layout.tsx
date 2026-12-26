@@ -61,7 +61,20 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables} data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning // the script below adds a class before React runs
+    >
+      <head>
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: constant string, must run before the first paint
+          dangerouslySetInnerHTML={{
+            __html: 'document.documentElement.classList.add("js")',
+          }}
+        />
+      </head>
       <body className="bg-void text-polar antialiased">
         {/* usePathname (for the nav flash) is request data under
             cacheComponents — it must resolve inside a Suspense boundary */}
