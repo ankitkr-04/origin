@@ -156,7 +156,7 @@ export const MORE_WORKS: Work[] = [
   },
   {
     slug: "arogya-ai",
-    note: "knows when not to answer",
+    note: "one question at a time",
     at: [0.3, 1.75, 0.3],
     build: cross,
   },
