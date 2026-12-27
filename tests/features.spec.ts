@@ -192,6 +192,16 @@ test("the page for curl is text, browsers get the site", async ({
   expect(await browser.text()).toContain('"@type":"Person"');
 });
 
+test("pages carry the security headers", async ({ request }) => {
+  const page = (await request.get("/")).headers();
+  expect(page["content-security-policy"]).toContain("default-src 'self'");
+  expect(page["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(page["x-content-type-options"]).toBe("nosniff");
+  expect(page["referrer-policy"]).toBeTruthy();
+  expect(page["permissions-policy"]).toBeTruthy();
+  expect(page["x-powered-by"]).toBeUndefined();
+});
+
 test("role pages stay out of search results", async ({ request }) => {
   expect(await (await request.get("/for/cpp")).text()).toContain(
     '<meta name="robots" content="noindex"/>',
