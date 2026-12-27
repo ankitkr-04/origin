@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AchievementsSection } from "@/components/home/achievements-section";
 import { ContactSection } from "@/components/home/contact-section";
 import { FeaturedWorkSection } from "@/components/home/featured-work-section";
@@ -9,7 +10,9 @@ import { SiteNav } from "@/components/layout/site-nav";
 import { CommitLogCanvas } from "@/components/scenes/thermal-canvas";
 import { getIdentity, getSocialLinks } from "@/db/identity";
 import { getExperiences, getSkills } from "@/db/profile";
-import { personLd } from "@/lib/json-ld";
+import { personLd, siteLd } from "@/lib/json-ld";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [identity, socialLinks, experiences, skills] = await Promise.all([
@@ -21,6 +24,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={siteLd(identity)} />
       <JsonLd
         data={personLd({
           identity,

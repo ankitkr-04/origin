@@ -1,5 +1,6 @@
 import { CodeforcesIcon, LeetCodeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { codeforcesUrl, leetcodeUrl } from "@/lib/profiles";
 import type { Identity, SolvedCounts } from "@/types/content";
 
 export function CodingStats({
@@ -13,7 +14,7 @@ export function CodingStats({
     <>
       <Button
         variant="stats-ignite"
-        href={`https://leetcode.com/u/${identity.leetcodeHandle}`}
+        href={leetcodeUrl(identity)}
         icon={
           <LeetCodeIcon className="w-5 h-5 text-mist transition-colors group-hover:text-flame" />
         }
@@ -31,7 +32,7 @@ export function CodingStats({
 
       <Button
         variant="stats-frost"
-        href={`https://codeforces.com/profile/${identity.codeforcesHandle}`}
+        href={codeforcesUrl(identity)}
         icon={
           <CodeforcesIcon className="w-5 h-5 text-mist transition-colors group-hover:text-ice" />
         }

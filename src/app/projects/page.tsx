@@ -6,7 +6,8 @@ import { getIdentity } from "@/db/identity";
 import { getProjects } from "@/db/projects";
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: "Projects: Java, Python, C++ and Next.js",
+  alternates: { canonical: "/projects" },
   description:
     "Booking and payments, AI ranking, a Redis-compatible server, a storage engine, and more.",
 };

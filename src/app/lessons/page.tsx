@@ -9,7 +9,8 @@ import { getProjects } from "@/db/projects";
 import { getLessons } from "@/db/writing";
 
 export const metadata: Metadata = {
-  title: "What I got wrong",
+  title: "What I got wrong: engineering lessons",
+  alternates: { canonical: "/lessons" },
   description:
     "Four things I believed about my own projects, what I measured, and what I changed.",
 };

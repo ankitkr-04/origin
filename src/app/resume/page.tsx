@@ -9,7 +9,8 @@ import { getResumes } from "@/db/resume";
 import { ResumeNotifier } from "./resume-notifier";
 
 export const metadata = {
-  title: "Resume",
+  title: "Resume: full-stack, backend, AI and C++",
+  alternates: { canonical: "/resume" },
   description:
     "Full-stack, backend, AI and C++ resumes. Pick the one that fits the role.",
 };

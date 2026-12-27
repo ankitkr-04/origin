@@ -5,12 +5,13 @@ import { CpuSchematic } from "@/components/about/cpu-schematic";
 import { Credentials } from "@/components/about/credentials";
 import { Forge } from "@/components/about/forge";
 import { GithubHeatmap } from "@/components/about/github-heatmap";
+import { JsonLd } from "@/components/layout/json-ld";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SkillsMatrix } from "@/components/ui/skills-matrix";
-import { getIdentity } from "@/db/identity";
+import { getIdentity, getSocialLinks } from "@/db/identity";
 import {
   getCertifications,
   getEducation,
@@ -18,11 +19,14 @@ import {
   getSkills,
 } from "@/db/profile";
 import { getProjects } from "@/db/projects";
+import { personLd, profileLd } from "@/lib/json-ld";
 import { getSystemMetrics } from "@/lib/metrics";
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = await getIdentity();
   return {
-    title: "About",
+    title: { absolute: `About ${name}: experience, skills and education` },
+    alternates: { canonical: "/about" },
     description:
       "Full-stack engineer, mostly backend: projects, experience, skills and education.",
   };
@@ -51,6 +55,7 @@ export default async function AboutPage() {
     skills,
     metrics,
     projects,
+    socialLinks,
   ] = await Promise.all([
     getExperiences(),
     getCertifications(),
@@ -59,12 +64,23 @@ export default async function AboutPage() {
     getSkills(),
     getSystemMetrics(),
     getProjects(),
+    getSocialLinks(),
   ]);
 
   const githubStats = metrics.githubData;
 
   return (
     <>
+      <JsonLd
+        data={profileLd(
+          personLd({
+            identity,
+            socialLinks,
+            current: experiences[0],
+            skills: skills.map((skill) => skill.name),
+          }),
+        )}
+      />
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="pt-14">
         <section className="relative overflow-clip py-12 md:py-16">

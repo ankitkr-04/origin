@@ -5,9 +5,10 @@ import {
   WRITING_CACHE_LIFE,
 } from "@/lib/cache-config";
 import { parseFeed } from "@/lib/feed";
+import { MEDIUM_HANDLE } from "@/lib/profiles";
 import type { Article } from "@/types/content";
 
-const FEED_URL = "https://medium.com/feed/@ak0182274";
+const FEED_URL = `https://medium.com/feed/${MEDIUM_HANDLE}`;
 const TIMEOUT_MS = 5000;
 
 /** The posts of the Medium feed, or null when it cannot be read. */
