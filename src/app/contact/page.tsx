@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const identity = await getIdentity();
   return {
     title: "Contact",
+    alternates: { canonical: "/contact" },
     description: `Backend, full-stack and AI engineering roles. Based in ${identity.location}, open to remote.`,
   };
 }
@@ -46,24 +47,21 @@ export default async function ContactPage() {
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8 tall:justify-end tall:pb-40">
           <div className="text-scrim max-md:before:mask-r-from-45% max-md:before:mask-r-to-80% md:before:hidden">
-            <Reveal>
+            {/* No Reveal: the first text must not wait for scripts */}
+            <div className="hero-ignite">
               <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
                 001 / Contact{" "}
                 <span className="text-faint">· θ CHANNEL OPEN</span>
               </p>
-            </Reveal>
-            <Reveal delay={100}>
               <h1 className="type-cool mt-6 max-w-2xl text-[min(2.25rem,11vw)] leading-[1.08] text-balance md:text-6xl">
                 Based in {identity.location}. Building for{" "}
                 <span className="type-molten">anywhere</span>.
               </h1>
-            </Reveal>
-            <Reveal delay={200}>
               <p className="text-halo mt-6 max-w-xl text-mist md:text-lg">
                 I'm open to backend, full-stack and AI engineering roles. If
                 your team cares about correctness, I'd like to talk.
               </p>
-            </Reveal>
+            </div>
             <Reveal delay={300}>
               <div className="mt-10 flex flex-col items-start gap-7">
                 <Button variant="ignite" href={`mailto:${identity.email}`}>
