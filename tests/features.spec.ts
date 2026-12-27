@@ -158,7 +158,18 @@ test.describe("terminal", () => {
     expect((await download).suggestedFilename()).toContain("backend-java");
   });
 
-  test("answers without a model when it has no facts", async ({ page }) => {
+  test("takes several words for a question, but not a shell command", async ({
+    page,
+  }) => {
+    await type(page, "rm -rf");
+    await expect(page.getByRole("log")).toContainText("rm: command not found");
+    await type(page, "focus areas");
+    await expect(page.getByRole("log")).toContainText("sources", {
+      timeout: 15_000,
+    });
+  });
+
+  test("has no fact for a question about something else", async ({ page }) => {
     await type(page, "ask best pizza recipe");
     await expect(page.getByRole("log")).toContainText(
       "no fact about that",
