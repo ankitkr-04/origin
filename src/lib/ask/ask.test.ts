@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isGrounded } from "@/lib/ask/check";
+import { findUngrounded } from "@/lib/ask/check";
 import type { Fact } from "@/lib/ask/facts";
-import { pickFacts } from "@/lib/ask/pick";
+import { factsToSend, pickFacts } from "@/lib/ask/pick";
 
 const fact = (id: string, label: string, text: string): Fact => ({
   id,
@@ -31,7 +31,8 @@ const facts: Fact[] = [
   ),
 ];
 const names = ["TicketLedger", "Axiom", "StrataDB"];
-const ok = (answer: string, used = facts) => isGrounded(answer, used, names);
+const ok = (answer: string, used = facts) =>
+  findUngrounded(answer, used, names) === null;
 
 describe("picking facts", () => {
   it("finds the project that is named", () => {
@@ -51,6 +52,17 @@ describe("picking facts", () => {
   });
   it("starts with the list when asked about projects", () => {
     assert.equal(pickFacts("tell me about projects", facts)[0].id, "all");
+  });
+  it("knows a name that is written in two words", () => {
+    assert.equal(pickFacts("tell me about ticket ledger", facts)[0].id, "tl");
+  });
+  it("sends the card with a question in unknown words", () => {
+    const card = facts.map((f) => (f.id === "me" ? { ...f, card: true } : f));
+    const ids = (question: string) =>
+      factsToSend(question, card as Fact[]).map((f) => f.id);
+    assert.deepEqual(ids("what are his focus areas"), ["me"]);
+    assert.deepEqual(ids("Axiom focus areas")[0], "me");
+    assert.ok(ids("Axiom focus areas").includes("ax"));
   });
   it("finds nothing for a strange question", () => {
     assert.deepEqual(pickFacts("best pizza recipe", facts), []);
@@ -75,6 +87,16 @@ describe("checking an answer", () => {
   it("rejects a name nobody mentioned", () => {
     assert.ok(!ok("Ankit worked at Google."));
     assert.ok(!ok("It runs on Kubernetes."));
+  });
+  it("accepts the name of Ankit and a month in full", () => {
+    const job = [fact("job", "About", "Systems Engineer, Oct 2026.")];
+    assert.ok(ok("Since October 2026 it is where Ankit works.", job));
+    assert.ok(!ok("Since November 2026 it is where Ankit works.", job));
+  });
+  it("accepts another name only from the facts that were given", () => {
+    const answer = "It has tests on PostgreSQL.";
+    assert.equal(findUngrounded(answer, [facts[3]], names), "PostgreSQL");
+    assert.equal(findUngrounded(answer, [facts[3]], names, facts), null);
   });
   it("rejects links, markup, silence and endless text", () => {
     assert.ok(!ok("See https://example.com for more."));

@@ -28,7 +28,10 @@ const COMMANDS = [
   ["cat about.txt", "View bio"],
   ["ls projects/", "List flagship projects"],
   ["open <project>", "Open a case study"],
-  ["ask <question>", "Ask about Ankit's work (worded by Google Gemini)"],
+  [
+    "ask <question>",
+    "Ask about Ankit, or just type the question (worded by a Google AI model)",
+  ],
   ["resume <role>", `Download a resume (${RESUMES.join(", ")})`],
   ["lessons", "What I got wrong"],
   ["grep <term>", "Search projects and skills"],
@@ -110,9 +113,22 @@ function unknownCommand(base: string, target = ""): CommandResult {
   return {
     output: PAGES.includes(page)
       ? `bash: ${base}: command not found. Did you mean: go ${page}?`
-      : `bash: ${base}: command not found. Type help for the list.`,
+      : `bash: ${base}: command not found. Type help for the list, or ask a question.`,
     isError: true,
   };
+}
+
+/**
+ * Several plain words are a question, also without `ask` in front. `rm -rf`,
+ * `cd src/` and `cd about` are not.
+ */
+function isQuestion(text: string, target = ""): boolean {
+  if (text.endsWith("?")) return true;
+  return (
+    target !== "" &&
+    !PAGES.includes(target.toLowerCase().replace(/^\//, "")) &&
+    !/\s-|\//.test(text)
+  );
 }
 
 /** Runs one command. Throws when the server cannot be reached. */
@@ -184,6 +200,8 @@ export async function runCommand(command: string): Promise<CommandResult> {
       }
       return unknownCommand(base);
     default:
-      return unknownCommand(base, args[0]);
+      return isQuestion(command, args[0])
+        ? { output: <TerminalAnswer answer={await askAboutWork(command)} /> }
+        : unknownCommand(base, args[0]);
   }
 }

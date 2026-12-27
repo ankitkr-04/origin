@@ -4,9 +4,9 @@ import { db } from "@/db";
 import { askUsage } from "@/db/schema";
 import { env } from "@/lib/env";
 
-/** Questions a day that may cost money. */
-const PER_VISITOR = 10;
-const FOR_EVERYONE = 200;
+/** Questions a day. The free models together allow more than this. */
+const PER_VISITOR = 30;
+const FOR_EVERYONE = 800;
 const EVERYONE = "everyone";
 
 async function countOne(day: string, visitor: string): Promise<number> {

@@ -1,6 +1,7 @@
 import type { Fact } from "@/lib/ask/facts";
 
 const PICKED = 8;
+const SENT_BESIDE_CARD = 4;
 
 /** Words that say nothing about the subject of a question. */
 const FILLER = new Set(
@@ -34,6 +35,8 @@ const SAME: Record<string, string> = {
   wrong: "mistake",
   failed: "mistake",
   failure: "mistake",
+  weakness: "mistake",
+  weaknesses: "mistake",
   concurrent: "concurrency",
   llm: "model",
 };
@@ -47,7 +50,7 @@ function stem(word: string): string {
 function words(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9][a-z0-9+#.]*/g) ?? []).map((w) => {
     const word = w.replace(/\.+$/, "");
-    return stem(SAME[word] ?? word);
+    return stem(SAME[word] ?? SAME[stem(word)] ?? word);
   });
 }
 
@@ -58,7 +61,12 @@ function words(text: string): string[] {
  * One that names nothing we know gets none, and then no model is asked.
  */
 export function pickFacts(question: string, facts: Fact[]): Fact[] {
-  const asked = new Set(words(question).filter((w) => !FILLER.has(w)));
+  const spoken = words(question);
+  const asked = new Set([
+    ...spoken.filter((w) => !FILLER.has(w)),
+    // "strata db" means StrataDB
+    ...spoken.slice(1).map((word, i) => spoken[i] + word),
+  ]);
   // "What has Ankit built?" has no subject, but its small words show the way.
   const said = new Set(words(question));
   const shared = (fact: Fact) =>
@@ -66,9 +74,8 @@ export function pickFacts(question: string, facts: Fact[]): Fact[] {
   const intro = facts
     .filter((fact) => fact.intro)
     .sort((a, b) => shared(b) - shared(a));
-  if (asked.size === 0) return intro;
-
   const vocabulary = facts.map((f) => new Set(words(`${f.label} ${f.text}`)));
+  if (spoken.every((word) => FILLER.has(word))) return intro;
   const weight = new Map(
     [...asked].map((word) => {
       const count = vocabulary.filter((v) => v.has(word)).length;
@@ -89,4 +96,17 @@ export function pickFacts(question: string, facts: Fact[]): Fact[] {
     .slice(0, PICKED)
     .map(({ fact }) => fact);
   return found.length === 0 ? [] : [...new Set([...found, ...intro])];
+}
+
+/**
+ * What a model gets: the card about Ankit, with which it understands questions
+ * in any words, and the few facts that share words with this question.
+ */
+export function factsToSend(question: string, facts: Fact[]): Fact[] {
+  return [
+    ...facts.filter((fact) => fact.card),
+    ...pickFacts(question, facts)
+      .filter((fact) => !fact.card)
+      .slice(0, SENT_BESIDE_CARD),
+  ];
 }

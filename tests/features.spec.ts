@@ -158,7 +158,18 @@ test.describe("terminal", () => {
     expect((await download).suggestedFilename()).toContain("backend-java");
   });
 
-  test("answers without a model when it has no facts", async ({ page }) => {
+  test("takes several words for a question, but not a shell command", async ({
+    page,
+  }) => {
+    await type(page, "rm -rf");
+    await expect(page.getByRole("log")).toContainText("rm: command not found");
+    await type(page, "focus areas");
+    await expect(page.getByRole("log")).toContainText("sources", {
+      timeout: 15_000,
+    });
+  });
+
+  test("has no fact for a question about something else", async ({ page }) => {
     await type(page, "ask best pizza recipe");
     await expect(page.getByRole("log")).toContainText(
       "no fact about that",
@@ -179,6 +190,16 @@ test("the page for curl is text, browsers get the site", async ({
   const browser = await request.get("/");
   expect(browser.headers()["content-type"]).toContain("text/html");
   expect(await browser.text()).toContain('"@type":"Person"');
+});
+
+test("pages carry the security headers", async ({ request }) => {
+  const page = (await request.get("/")).headers();
+  expect(page["content-security-policy"]).toContain("default-src 'self'");
+  expect(page["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(page["x-content-type-options"]).toBe("nosniff");
+  expect(page["referrer-policy"]).toBeTruthy();
+  expect(page["permissions-policy"]).toBeTruthy();
+  expect(page["x-powered-by"]).toBeUndefined();
 });
 
 test("role pages stay out of search results", async ({ request }) => {

@@ -16,6 +16,8 @@ export interface Fact {
   href: string;
   /** Belongs to a short introduction of Ankit. */
   intro?: true;
+  /** Sent with every question, so that a model understands other words too. */
+  card?: true;
 }
 
 export interface FactSource {
@@ -34,28 +36,37 @@ export function buildFacts(source: FactSource): Fact[] {
   const { identity } = source;
   const about = { label: "About", href: "/about" };
   const facts: Omit<Fact, "id">[] = [
-    { ...about, intro: true, text: `Ankit: ${identity.positioning}` },
+    {
+      ...about,
+      intro: true,
+      card: true,
+      text: `Ankit: ${identity.positioning}`,
+    },
     ...source.experiences.slice(0, 1).map((job) => ({
       ...about,
       intro: true as const,
+      card: true as const,
       text: `Present job, where Ankit works: ${job.role} at ${job.company}, ${job.period}.`,
     })),
     {
       label: "Projects",
       href: "/projects",
       intro: true,
+      card: true,
       text: `Projects, what Ankit has built: ${source.projects
         .map((p) => `${p.name}: ${p.tagline}`)
         .join(" ")}`,
     },
-    { ...about, text: `Ankit is based in ${identity.location}.` },
+    { ...about, card: true, text: `Ankit is based in ${identity.location}.` },
     {
       label: "Contact",
       href: "/contact",
+      card: true,
       text: "Contact, hire or email: Ankit is open to backend, full-stack and AI engineering roles. The contact page has the email address.",
     },
     {
       ...about,
+      card: true,
       text: `Education, degree and college: ${source.education.degree}, ${source.education.institution}, ${source.education.period}, CGPA ${source.education.cgpa}.`,
     },
     {
@@ -75,10 +86,12 @@ export function buildFacts(source: FactSource): Fact[] {
     })),
     ...source.stats.map((stat) => ({
       ...about,
+      card: true as const,
       text: `Achievement: ${stat.label}: ${stat.value}${stat.detail ? `, ${stat.detail}` : ""}.`,
     })),
     ...[...new Set(source.skills.map((s) => s.category))].map((category) => ({
       ...about,
+      card: true as const,
       text: `Skills, ${category}: ${source.skills
         .filter((s) => s.category === category)
         .map((s) => s.name)
