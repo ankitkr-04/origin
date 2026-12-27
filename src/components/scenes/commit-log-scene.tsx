@@ -100,7 +100,12 @@ function startSpot(canvas: HTMLElement, width: number, height: number): Spot {
     const y = Math.min(height * 0.8, cardTop + radius);
     return { x: width * 0.68, y, radius };
   }
-  return { x: width * 0.66, y: height * 0.75, radius: width * 0.42 };
+  // On a phone the sun stands in the free space beside the main button.
+  const radius = width * 0.42;
+  const button = document.querySelector("[data-sun-anchor] > :first-child");
+  const box = button?.getBoundingClientRect();
+  const sunY = box ? box.top + window.scrollY + box.height / 2 : height * 0.6;
+  return { x: width * 0.72, y: sunY + radius * SUN_HEIGHT, radius };
 }
 
 /** Where it comes to rest behind the other sections: flat, like a horizon. */
