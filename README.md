@@ -4,7 +4,7 @@ The source of [ankitkr.dev](https://ankitkr.dev), the portfolio of Ankit Kumar, 
 
 ![Home page: the headline "I build backends that stay correct when everything happens at once" beside a status card. Sparks fly to one bright point above the card and leave it as a ring of blocks around the card, which cools from orange to blue](docs/home.webp)
 
-Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, `status` shows the running commit and how fast the database answers, and `ask <question>` answers questions about the work shown here. From a real terminal, `curl -L ankitkr.dev` prints a text card.
+Press `Ctrl K` (or `Cmd K`) on the site for a small terminal. `help` lists the commands, `status` shows the running commit and how fast the database answers, and `ask <question>`, or just the question, answers in plain words from the facts on the site. From a real terminal, `curl -L ankitkr.dev` prints a text card.
 
 On About and Projects, one heap of blocks is forged into a different piece for each project. About goes through six of them by itself. On Projects, scrolling drives it: the piece on the wheel belongs to the project you are reading.
 
@@ -52,6 +52,7 @@ Only `DATABASE_URL` is required. [`.env.example`](.env.example) lists them all.
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | Reads the contribution calendar | The GitHub numbers and the heatmap are hidden |
 | `REVALIDATE_SECRET` | Protects `/api/revalidate` | That route refuses every request |
 | `GEMINI_API_KEY` | Words the answers of `ask` in the terminal | `ask` shows the closest facts instead |
+| `ASK_MODELS` | Models for `ask` in the order they are tried, separated by commas | The list in `src/lib/env.ts` |
 | `NEXT_PUBLIC_SITE_URL` | Address used in the sitemap and in link previews | `https://ankitkr.dev` |
 | `ENABLE_WEB_VITALS_ATTRIBUTION` | `true` turns on detailed loading measurements | Off |
 
@@ -99,7 +100,7 @@ The first visit after that still gets the old page and starts the refresh; later
 
 - **Queries are cached, not pages.** Content is tagged by kind (projects, profile, resume) and kept for days. GitHub numbers have their own tag and can refresh every hour.
 - **A broken provider does not break the site.** GitHub, LeetCode and Codeforces can each fail alone. The page then hides that number, or shows an older value from the database or the rounded "300+" for solved problems.
-- **The model words, code decides.** For `ask`, code picks the facts from the database, a model puts them into a sentence, and code compares every number and name with those facts. If something does not match, the facts themselves are shown. Each visitor and each day has a limit.
+- **The model words, code decides.** For `ask`, a model gets a short card about me and the few facts that fit the question, never the whole database. It puts them into a sentence, and code compares every number and name with those facts. If something does not match, or a model fails, the next model is asked; a slow one gets company after 2 seconds, and the first checked answer wins. If none succeeds, the facts themselves are shown. An answer is kept until the content changes, so the same question costs one request. Each visitor and each day has a limit.
 - **The race lab is a state machine.** The TicketLedger page replays two people booking one seat. All steps are calculated by plain, tested functions in [`src/lib/race-lab`](src/lib/race-lab); the interface only shows them.
 - **3D is never needed.** Every page works without WebGL. A scene that fails to load or crashes is replaced by a drawing, a soft glow or nothing, and the text stays.
 - **The look follows one rule:** cold is the resting state, heat is attention. [The Thermal theme system](docs/theme-system.md) explains colours, type, motion and readability.
