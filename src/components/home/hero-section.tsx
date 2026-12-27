@@ -1,24 +1,24 @@
 import { HexagonIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { getIdentity } from "@/db/identity";
-import { getAchievementStats, getEducation } from "@/db/profile";
+import { getAchievementStats } from "@/db/profile";
 import { getSystemMetrics } from "@/lib/metrics";
 
 const HERO_CONFIG = {
   sectionLabel: "001 / ORIGIN",
+  job: "Systems Engineer at TCS",
   primaryAction: "View the work",
 };
 
 export async function HeroSection() {
   const identity = await getIdentity();
   const achievementStats = await getAchievementStats();
-  const education = await getEducation();
   const { githubData, totalSolved } = await getSystemMetrics();
 
   return (
     <section
       id="top"
-      className="relative flex min-h-svh flex-col overflow-hidden"
+      className="relative flex min-h-svh flex-col overflow-hidden md:portrait:min-h-216"
     >
       {/* Ambient glow, behind everything */}
       <div className="hero-glow absolute inset-0" aria-hidden />
@@ -33,7 +33,7 @@ export async function HeroSection() {
             <span className="text-flame">{HERO_CONFIG.sectionLabel}</span>
             <span className="hidden text-faint sm:inline">·</span>
             <span className="text-mist normal-case tracking-normal">
-              {identity.location} · {education.degree}
+              {HERO_CONFIG.job} · {identity.location}
             </span>
           </p>
 

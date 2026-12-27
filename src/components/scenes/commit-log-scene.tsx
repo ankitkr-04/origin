@@ -91,8 +91,15 @@ function startSpot(canvas: HTMLElement, width: number, height: number): Spot {
     };
   }
   // Below the introduction, where the least text is.
-  if (width >= 640)
-    return { x: width * 0.68, y: height * 0.8, radius: width * 0.36 };
+  if (width >= 640) {
+    const radius = width * 0.36;
+    const cardTop = card
+      ? card.getBoundingClientRect().top + window.scrollY
+      : height;
+    // In a very tall window it stays beside the card.
+    const y = Math.min(height * 0.8, cardTop + radius);
+    return { x: width * 0.68, y, radius };
+  }
   return { x: width * 0.66, y: height * 0.75, radius: width * 0.42 };
 }
 

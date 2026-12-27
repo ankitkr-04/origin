@@ -49,7 +49,7 @@ The system uses three fonts: **Archivo** for display and headings, **Geist** for
 
 - Text over a 3D scene stands on a dark band: `.text-scrim` around a text block, `.text-scrim-section` for a whole section. Change the band, not the scene. A band must fade out at both ends, or its edge shows as a straight line.
 - The smallest text is 12px (`text-xs`). Colours need 4.5:1, large headings 3:1.
-- Look at every change at 360, 768 and 1440 px. The home page has two columns from 1024 px.
+- Look at every change at 360, 768 and 1440 px, and at 1060 x 1920: that is a phone that shows the desktop site. The `tall:` variant in `globals.css` is for such windows. The home page has two columns from 1024 px.
 - A hover glow (`.warm-card`) sits on the element that has the card's size and round corners, or its edges show as straight lines.
 
 ## Interactive 3D and blueprints

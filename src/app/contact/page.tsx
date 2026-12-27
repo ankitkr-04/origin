@@ -30,7 +30,7 @@ export default async function ContactPage() {
           aria-hidden
         />
         <div
-          className="pointer-events-none fixed inset-x-0 top-0 h-svh md:left-2/5"
+          className="pointer-events-none fixed inset-x-0 top-0 h-svh md:left-2/5 tall:left-0 tall:h-[66svh]"
           aria-hidden
         >
           <SignalGlobeCanvas />
@@ -40,11 +40,11 @@ export default async function ContactPage() {
           aria-hidden
         />
         <div
-          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/80 via-65% to-transparent md:block lg:via-void/50 lg:via-52% lg:to-68%"
+          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/80 via-65% to-transparent md:block lg:via-void/50 lg:via-52% lg:to-68% tall:hidden"
           aria-hidden
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8 tall:justify-end tall:pb-40">
           <div className="text-scrim md:before:hidden">
             <Reveal>
               <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Wide and very tall: a phone that shows the desktop site. */
+@custom-variant tall (@media (min-width: 48rem) and (max-aspect-ratio: 2 / 3));
+
 @theme inline {
   /* THERMAL palette — cold is the resting state, heat is attention.
      Ice tones carry structure; ember/flame are spent on interaction only. */
