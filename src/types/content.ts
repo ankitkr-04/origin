@@ -61,9 +61,12 @@ export interface Experience {
 }
 
 export interface Resume {
+  /** The role it is written for. */
   label: string;
   fileUrl: string;
   focusAreas: string[];
+  /** Older versions for the same role, newest first. */
+  earlier: { fileUrl: string; focus: string; date: Date }[];
 }
 
 export interface AchievementStat {

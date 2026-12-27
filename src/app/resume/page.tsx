@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 import { ResumeCard } from "@/components/ui/resume-card";
+import { ResumeHistory } from "@/components/ui/resume-history";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getIdentity } from "@/db/identity";
 import { getResumes } from "@/db/resume";
@@ -40,6 +41,7 @@ export default async function ResumePage() {
                 </li>
               ))}
             </ul>
+            <ResumeHistory resumes={resumes} />
           </div>
         </section>
       </main>
