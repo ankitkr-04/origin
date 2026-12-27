@@ -36,7 +36,7 @@ export default async function ContactPage() {
           <SignalGlobeCanvas />
         </div>
         <div
-          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/40 to-void/30 md:hidden"
+          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/20 to-transparent md:hidden"
           aria-hidden
         />
         <div
@@ -45,7 +45,7 @@ export default async function ContactPage() {
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8 tall:justify-end tall:pb-40">
-          <div className="text-scrim md:before:hidden">
+          <div className="text-scrim max-md:before:mask-r-from-45% max-md:before:mask-r-to-80% md:before:hidden">
             <Reveal>
               <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
                 001 / Contact{" "}
@@ -59,7 +59,7 @@ export default async function ContactPage() {
               </h1>
             </Reveal>
             <Reveal delay={200}>
-              <p className="mt-6 max-w-xl text-mist md:text-lg">
+              <p className="text-halo mt-6 max-w-xl text-mist md:text-lg">
                 I'm open to backend, full-stack and AI engineering roles. If
                 your team cares about correctness, I'd like to talk.
               </p>
@@ -69,14 +69,14 @@ export default async function ContactPage() {
                 <Button variant="ignite" href={`mailto:${identity.email}`}>
                   {identity.email}
                 </Button>
-                <div className="font-mono text-xs leading-6 text-faint">
+                <div className="text-halo font-mono text-xs leading-6 text-faint max-md:text-mist">
                   <p>$ open connection --to ankit</p>
                   <p>
                     → handshake: <span className="text-flame">warm</span>
                   </p>
                   <p>→ channel: open · latency: human</p>
                 </div>
-                <div className="flex flex-wrap gap-x-6">
+                <div className="text-halo flex flex-wrap gap-x-6">
                   {socialLinks.map((link) => (
                     <a
                       key={link.label}

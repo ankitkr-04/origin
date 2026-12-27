@@ -617,6 +617,23 @@ h3 {
   }
 }
 
+/* Text that lies directly on a scene on a phone: dark only around the letters,
+   so the scene stays bright. */
+@media (width < 48rem) {
+  .text-halo {
+    text-shadow:
+      0 0 3px var(--color-void),
+      0 0 4px var(--color-void),
+      0 0 6px var(--color-void),
+      0 0 6px var(--color-void),
+      0 0 9px var(--color-void),
+      0 0 9px var(--color-void),
+      0 0 12px var(--color-void),
+      0 0 16px var(--color-void),
+      0 0 20px var(--color-void);
+  }
+}
+
 /* The same for a whole section of text. It fades at both ends: a band that
    stops suddenly shows as a straight line across the scene. */
 .text-scrim-section {
