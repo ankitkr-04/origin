@@ -33,7 +33,7 @@ export async function HeroSection() {
             <span className="text-flame">{HERO_CONFIG.sectionLabel}</span>
             <span className="hidden text-faint sm:inline">·</span>
             <span className="text-mist normal-case tracking-normal">
-              {HERO_CONFIG.job} · {identity.location}
+              {identity.name} · {HERO_CONFIG.job} · {identity.location}
             </span>
           </p>
 
