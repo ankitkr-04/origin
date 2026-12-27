@@ -1,30 +1,30 @@
 import { HexagonIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { getIdentity } from "@/db/identity";
-import { getAchievementStats, getEducation } from "@/db/profile";
+import { getAchievementStats } from "@/db/profile";
 import { getSystemMetrics } from "@/lib/metrics";
 
 const HERO_CONFIG = {
   sectionLabel: "001 / ORIGIN",
+  job: "Systems Engineer at TCS",
   primaryAction: "View the work",
 };
 
 export async function HeroSection() {
   const identity = await getIdentity();
   const achievementStats = await getAchievementStats();
-  const education = await getEducation();
   const { githubData, totalSolved } = await getSystemMetrics();
 
   return (
     <section
       id="top"
-      className="relative flex min-h-svh flex-col overflow-hidden"
+      className="relative flex min-h-svh flex-col overflow-hidden md:portrait:min-h-216"
     >
       {/* Ambient glow, behind everything */}
       <div className="hero-glow absolute inset-0" aria-hidden />
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 flex-1 items-end gap-10 px-5 pt-24 pb-12 lg:grid-cols-[1.1fr_minmax(0,0.9fr)] md:px-8 md:pb-16">
-        <div className="text-scrim flex flex-col justify-center">
+        <div className="text-scrim flex flex-col justify-center max-md:before:mask-r-from-45% max-md:before:mask-r-to-80%">
           <p
             className="hero-ignite flex flex-wrap items-center gap-2.5 font-mono text-xs tracking-[0.24em] uppercase"
             style={{ animationDelay: "0s" }}
@@ -33,7 +33,7 @@ export async function HeroSection() {
             <span className="text-flame">{HERO_CONFIG.sectionLabel}</span>
             <span className="hidden text-faint sm:inline">·</span>
             <span className="text-mist normal-case tracking-normal">
-              {identity.location} · {education.degree}
+              {identity.name} · {HERO_CONFIG.job} · {identity.location}
             </span>
           </p>
 
@@ -47,14 +47,15 @@ export async function HeroSection() {
           </h1>
 
           <p
-            className="hero-ignite mt-6 max-w-xl text-base leading-relaxed text-mist md:text-lg"
+            className="hero-ignite text-halo mt-6 max-w-xl text-base leading-relaxed text-mist max-md:text-polar/85 md:text-lg"
             style={{ animationDelay: "0.12s" }}
           >
             {identity.positioning}
           </p>
 
           <div
-            className="hero-ignite mt-10 flex flex-wrap items-center gap-4"
+            data-sun-anchor
+            className="hero-ignite text-halo mt-10 flex flex-wrap items-center gap-4"
             style={{ animationDelay: "0.2s" }}
           >
             <Button variant="ignite" href="#work">

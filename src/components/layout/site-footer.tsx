@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CurrentYear } from "@/components/ui/current-year";
 import { getIdentity, getSocialLinks } from "@/db/identity";
 
@@ -16,7 +17,14 @@ export async function SiteFooter() {
           © <CurrentYear fallback={2026} /> {identity.name} ·{" "}
           {identity.location}
         </p>
-        <div className="flex flex-wrap gap-x-6 md:pr-16 min-[1300px]:pr-0">
+        <div className="flex flex-wrap gap-x-4 pr-16 md:gap-x-6 min-[1300px]:pr-0">
+          {/* The menus build their link to this page on a click, which search engines do not do */}
+          <Link
+            href="/resume"
+            className="py-3 font-mono text-xs text-mist transition-colors hover:text-ember"
+          >
+            Resume
+          </Link>
           {socialLinks.map((link) => (
             <a
               key={link.label}

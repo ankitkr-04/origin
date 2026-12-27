@@ -73,7 +73,7 @@ If a file `.env.production` exists, a local production build uses its database. 
 
 ## Change the content
 
-Projects, experience, skills, education and the introduction live in [`scripts/seed-data.ts`](scripts/seed-data.ts), with the projects in `seed-projects.ts` and the lessons and articles in `seed-writing.ts` beside it. The pages for each kind of job are set in [`src/lib/roles.ts`](src/lib/roles.ts). Do not edit them in the database. Headings and page descriptions are in the page files, and the resume PDFs are in `public/resume/`.
+Projects, experience, skills, education and the introduction live in [`scripts/seed-data.ts`](scripts/seed-data.ts), with the projects in `seed-projects.ts` and the lessons and articles in `seed-writing.ts` beside it. The pages for each kind of job are set in [`src/lib/roles.ts`](src/lib/roles.ts). Do not edit them in the database. Headings, page descriptions and the job line on Home are in the page and component files, and the resume PDFs are in `public/resume/`. An older resume keeps the label of its role and gets an older date; `/resume` then lists it under "Earlier versions".
 
 ```bash
 pnpm seed --diff          # show what would change in .env's database

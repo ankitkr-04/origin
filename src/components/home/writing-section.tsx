@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getArticles } from "@/db/writing";
@@ -48,6 +49,23 @@ export async function WritingSection() {
               </Reveal>
             </li>
           ))}
+          <li>
+            <Reveal>
+              <Link
+                href="/lessons"
+                transitionTypes={["nav"]}
+                className="heat-row group grid gap-x-8 gap-y-1 border-b border-line/60 px-4 py-6 md:grid-cols-[8rem_1fr_auto] md:items-baseline"
+              >
+                <span className="font-mono text-xs text-faint">Lessons</span>
+                <span className="text-lg text-balance text-polar transition-colors group-hover:text-ember">
+                  What I got wrong, and what I changed
+                </span>
+                <span className="font-mono text-xs text-mist">
+                  On this site →
+                </span>
+              </Link>
+            </Reveal>
+          </li>
         </ul>
       </div>
     </section>

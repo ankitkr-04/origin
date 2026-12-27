@@ -28,19 +28,31 @@ export async function getCurrentResume() {
   return latestPublic || null;
 }
 
-/** The full-stack resume first, then by name. */
+/** One for each role, with its older versions. The full-stack resume first, then by name. */
 export async function getResumes(): Promise<Resume[]> {
   "use cache";
   cacheTag(CACHE_TAGS.resume);
   cacheLife(CONTENT_CACHE_LIFE);
 
-  return db
-    .select({
-      label: resumes.label,
-      fileUrl: resumes.fileUrl,
-      focusAreas: resumes.focusAreas,
-    })
+  const rows = await db
+    .select()
     .from(resumes)
     .where(eq(resumes.isPublic, true))
-    .orderBy(desc(resumes.isCurrent), asc(resumes.label));
+    .orderBy(
+      desc(resumes.isCurrent),
+      asc(resumes.label),
+      desc(resumes.updatedAt),
+    );
+
+  const byRole = new Map<string, Resume>();
+  for (const { label, fileUrl, focusAreas, updatedAt } of rows) {
+    const newest = byRole.get(label);
+    if (newest) {
+      const focus = focusAreas.join(", ");
+      newest.earlier.push({ fileUrl, focus, date: updatedAt });
+    } else {
+      byRole.set(label, { label, fileUrl, focusAreas, earlier: [] });
+    }
+  }
+  return [...byRole.values()];
 }

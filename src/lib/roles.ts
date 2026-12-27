@@ -35,7 +35,7 @@ export const rolePages: RolePage[] = [
     title: "AI engineer",
     sentence:
       "I build AI features where the model does only what it is good at, and code checks the answer before anyone reads it.",
-    projects: ["candidate-ranker", "verdict", "arogya-ai"],
+    projects: ["candidate-ranker", "verdict", "tomato-live"],
     stats: ["TCS CodeVita", "Codeforces", "CGPA"],
     resume: "AI Software Engineer",
   },

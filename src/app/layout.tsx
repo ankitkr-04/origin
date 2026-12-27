@@ -30,20 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
-      default: `${identity.name} — ${identity.headline}`,
+      default: `${identity.name} — ${siteConfig.role} (Java, Spring Boot)`,
       template: `%s — ${identity.name}`,
     },
     description: identity.positioning,
     keywords: siteConfig.keywords as unknown as string[],
     authors: [{ name: identity.name, url: identity.githubUrl }],
-    openGraph: {
-      title: {
-        default: `${identity.name} — ${identity.headline}`,
-        template: `%s — ${identity.name}`,
-      },
-      description: identity.positioning,
-      type: "website",
-    },
+    // No title or description here: they would replace those of every page.
+    openGraph: { type: "website", siteName: identity.name },
     twitter: {
       card: "summary_large_image",
       creator: twitterHandle ? `@${twitterHandle}` : undefined,

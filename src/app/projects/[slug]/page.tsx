@@ -7,7 +7,8 @@ import { SiteNav } from "@/components/layout/site-nav";
 import { ProjectDetail } from "@/components/projects/project-detail";
 import { getIdentity } from "@/db/identity";
 import { getProject, getProjects } from "@/db/projects";
-import { projectLd } from "@/lib/json-ld";
+import { breadcrumbLd, projectLd } from "@/lib/json-ld";
+import { projectTitle } from "@/lib/project-topics";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -23,7 +24,8 @@ export async function generateMetadata({
   const project = await getProject(slug);
   if (!project) return {};
   return {
-    title: project.name,
+    title: projectTitle(project),
+    alternates: { canonical: `/projects/${slug}` },
     description: project.tagline,
   };
 }
@@ -43,6 +45,7 @@ export default async function ProjectPage({
   return (
     <>
       <JsonLd data={projectLd(project, identity)} />
+      <JsonLd data={breadcrumbLd(project)} />
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="pt-14">
         <div className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">

@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const identity = await getIdentity();
   return {
     title: "Contact",
+    alternates: { canonical: "/contact" },
     description: `Backend, full-stack and AI engineering roles. Based in ${identity.location}, open to remote.`,
   };
 }
@@ -30,53 +31,50 @@ export default async function ContactPage() {
           aria-hidden
         />
         <div
-          className="pointer-events-none fixed inset-x-0 top-0 h-svh md:left-2/5"
+          className="pointer-events-none fixed inset-x-0 top-0 h-svh md:left-2/5 tall:left-0 tall:h-[66svh]"
           aria-hidden
         >
           <SignalGlobeCanvas />
         </div>
         <div
-          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/40 to-void/30 md:hidden"
+          className="fixed inset-0 pointer-events-none bg-linear-to-b from-void via-void/20 to-transparent md:hidden"
           aria-hidden
         />
         <div
-          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/80 via-65% to-transparent md:block lg:via-void/50 lg:via-52% lg:to-68%"
+          className="fixed inset-0 pointer-events-none hidden bg-linear-to-r from-void from-40% via-void/80 via-65% to-transparent md:block lg:via-void/50 lg:via-52% lg:to-68% tall:hidden"
           aria-hidden
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8">
-          <div className="text-scrim md:before:hidden">
-            <Reveal>
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 md:px-8 tall:justify-end tall:pb-40">
+          <div className="text-scrim max-md:before:mask-r-from-45% max-md:before:mask-r-to-80% md:before:hidden">
+            {/* No Reveal: the first text must not wait for scripts */}
+            <div className="hero-ignite">
               <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
                 001 / Contact{" "}
                 <span className="text-faint">· θ CHANNEL OPEN</span>
               </p>
-            </Reveal>
-            <Reveal delay={100}>
               <h1 className="type-cool mt-6 max-w-2xl text-[min(2.25rem,11vw)] leading-[1.08] text-balance md:text-6xl">
                 Based in {identity.location}. Building for{" "}
                 <span className="type-molten">anywhere</span>.
               </h1>
-            </Reveal>
-            <Reveal delay={200}>
-              <p className="mt-6 max-w-xl text-mist md:text-lg">
+              <p className="text-halo mt-6 max-w-xl text-mist md:text-lg">
                 I'm open to backend, full-stack and AI engineering roles. If
                 your team cares about correctness, I'd like to talk.
               </p>
-            </Reveal>
+            </div>
             <Reveal delay={300}>
               <div className="mt-10 flex flex-col items-start gap-7">
                 <Button variant="ignite" href={`mailto:${identity.email}`}>
                   {identity.email}
                 </Button>
-                <div className="font-mono text-xs leading-6 text-faint">
+                <div className="text-halo font-mono text-xs leading-6 text-faint max-md:text-mist">
                   <p>$ open connection --to ankit</p>
                   <p>
                     → handshake: <span className="text-flame">warm</span>
                   </p>
                   <p>→ channel: open · latency: human</p>
                 </div>
-                <div className="flex flex-wrap gap-x-6">
+                <div className="text-halo flex flex-wrap gap-x-6">
                   {socialLinks.map((link) => (
                     <a
                       key={link.label}

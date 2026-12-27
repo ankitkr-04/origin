@@ -53,13 +53,14 @@ export function GithubHeatmap({ stats }: { stats: GithubStats }) {
             aria-label="GitHub heatmap"
             // biome-ignore lint/a11y/noNoninteractiveTabindex: scrolls sideways, which needs a keyboard stop
             tabIndex={0}
-            className="scrollbar-thin w-full overflow-x-auto pb-4"
+            // From right to left, so that it opens at the newest month
+            className="scrollbar-thin w-full overflow-x-auto pb-4 [direction:rtl]"
           >
             <HeatmapTooltip>
               <div
                 role="img"
                 aria-label={`${stats.totalContributions} GitHub contributions in the last 12 months, at most ${mostInOneDay} on one day`}
-                className="flex min-w-max justify-between gap-4 lg:gap-5"
+                className="flex min-w-max justify-between gap-4 lg:gap-5 [direction:ltr]"
               >
                 {groupByMonth(days).map((month) => (
                   <div key={month.id} className="flex flex-col gap-2">

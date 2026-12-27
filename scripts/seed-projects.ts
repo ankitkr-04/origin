@@ -529,39 +529,41 @@ export const projects: Project[] = [
     status: "stable",
     year: "2025",
     stack: "Rust · Axum · DragonflyDB · Docker",
-    tagline: "A URL shortener that gets most answers from memory.",
+    tagline: "A URL shortener that looks in memory first.",
     summary:
-      "Rust URL shortener with a 4-layer NUMA-aware cache hitting >95% — ~50K RPS on 8 GB commodity hardware.",
+      "A Rust URL shortener with two caches in memory in front of DragonflyDB, and a benchmark for each part.",
     story: [
-      "Hyperlinkr layers four caches between a request and the database: NUMA-aware L1/L2 with TinyLFU admission, a Bloom filter to swallow misses, and DragonflyDB behind them — together holding a >95% hit rate at ~50K RPS on an 8th-gen i3 with 8 GB of RAM.",
-      "The performance work is diagnostic, not decorative: flamegraph profiling identified BASE62 code generation as the real bottleneck, and atomic contention in the Bloom filter surfaced under concurrency. IP-based rate limiting, device- and geo-aware analytics, and a circuit breaker on the DragonflyDB layer round out the production posture.",
+      "A short link is read far more often than it is written. Hyperlinkr looks in two memory caches first and only then asks DragonflyDB. A Bloom filter between them recognises links that do not exist.",
+      "If DragonflyDB keeps failing, a circuit breaker stops asking it for a while, so requests fail fast. Requests are limited for each IP address, and clicks are counted by device and place.",
+      "Each part has its own benchmark. Adding to the Bloom filter from several threads turned out slower than from one, because the threads compete for the same memory.",
     ],
     highlights: [
-      "4-layer cache: NUMA-aware L1/L2 + TinyLFU + Bloom filter + DragonflyDB, >95% hit rate",
-      "Flamegraph-profiled — BASE62 codegen identified as the true bottleneck",
-      "Circuit-breaker failover on the cache layer, IP-based rate limiting",
-      "Real-time analytics with device detection and geo-location",
+      "Two memory caches with TinyLFU, which keeps the links that are used often",
+      "A circuit breaker around DragonflyDB, so a broken store does not hold up requests",
+      "Rate limits for each IP address, and click analytics by device and place",
     ],
     numbers: [
       {
-        value: "50K",
-        label: "requests/s",
+        value: "458K",
+        label: "short codes/s",
         conditions:
-          "On a laptop with an 8th-generation i3 and 8 GB of memory, running Manjaro Linux.",
+          "Only the code generator, on one thread of an 8th-generation i3 with 8 GB of memory. Not the speed of the whole server.",
         sourceUrl:
           "https://github.com/ankitkr-04/Hyperlinkr/blob/master/readme.md#-benchmark-results",
       },
       {
-        value: "> 95%",
-        label: "cache hits, typical",
+        value: "2.1M",
+        label: "cache reads/s",
         conditions:
-          "The L1 and L2 caches together, as listed in the cache documentation.",
+          "Only the first memory cache, on one thread of the same laptop. Not the speed of the whole server.",
         sourceUrl:
-          "https://github.com/ankitkr-04/Hyperlinkr/blob/master/CACHE.md",
+          "https://github.com/ankitkr-04/Hyperlinkr/blob/master/readme.md#-benchmark-results",
       },
     ],
     hardCases: [],
-    limits: [],
+    limits: [
+      "The benchmarks test single parts. There is no published load test of the whole server.",
+    ],
     repoUrl: "https://github.com/ankitkr-04/Hyperlinkr",
   },
   {
@@ -570,30 +572,22 @@ export const projects: Project[] = [
     tier: "notable",
     status: "stable",
     year: "2026",
-    stack: "FastAPI · LangChain · ChromaDB · Gemini · TypeScript",
-    tagline: "A medical RAG engine that knows when not to answer.",
+    stack:
+      "TypeScript · Express · BullMQ · Redis · PostgreSQL · Python AI service",
+    tagline: "A health chatbot for WhatsApp and the web.",
     summary:
-      "Stateless medical RAG that routes queries by automated severity assessment, with guardrails against diagnostic hallucination.",
+      "A team project. I built the TypeScript backend and connected it to the Python AI service, which a teammate built.",
     story: [
-      "Arogya AI is a stateless REST workflow over a medical knowledge base: when the initial context lacks symptom detail, the agent generates dynamic follow-up questions instead of guessing.",
-      "Retrieval is split into two ChromaDB collections — optimistic for general advice, pessimistic for diagnostic territory — and an automated severity assessment decides which one a query is allowed to touch. Multi-stage prompt guardrails plus Pydantic validation flag clinical red flags, block diagnostic hallucination, and force structured JSON output.",
+      "Arogya AI is a team project. My part is the TypeScript backend: it connects WhatsApp and web chat to the AI service. A teammate built that service in Python with FastAPI, LangChain, ChromaDB and Gemini.",
+      "Messages go through queues with retries and are translated in both directions. A session asks its follow-up questions one at a time.",
     ],
     highlights: [
-      "Severity-based routing between general-advice and diagnostic vector collections",
-      "Dynamic follow-up question generation when symptom context is thin",
-      "Multi-stage LLM guardrails + Pydantic validation for clinical red flags",
-      "Stateless REST design — every request carries its own context",
+      "One backend for WhatsApp and web chat",
+      "Message queues with retries between the chat and the AI service",
+      "Translation in both directions",
+      "Sessions that ask follow-up questions one at a time",
     ],
-    numbers: [
-      {
-        value: "2",
-        label: "collections, chosen by severity",
-        conditions:
-          "One for general advice and one for diagnostic questions. An automatic severity check decides which one is searched.",
-        sourceUrl:
-          "https://github.com/ankitkr-04/arogya_ai/blob/main/README.md",
-      },
-    ],
+    numbers: [],
     hardCases: [],
     limits: [],
     repoUrl: "https://github.com/ankitkr-04/arogya_ai",

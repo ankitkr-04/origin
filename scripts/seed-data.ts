@@ -98,7 +98,7 @@ export const achievementStats = [
 export const education = {
   degree: "B.Tech, Computer Science & Engineering",
   institution: "Lakshmi Narain College of Technology, Bhopal",
-  period: "Aug 2023 — May 2026",
+  period: "Aug 2023 — Jun 2026 · lateral entry",
   cgpa: "8.41 / 10",
 };
 
@@ -108,28 +108,28 @@ export const resumes = [
     fileUrl: "/resume/ankit-resume-2026-12-full-stack.pdf",
     focusAreas: ["Java", "React and Next.js", "PostgreSQL"],
     isCurrent: true,
-    updatedAt: new Date("2026-12-26T00:00:00Z"),
+    updatedAt: new Date("2026-12-27T00:00:00Z"),
   },
   {
     label: "Backend Engineer (Java)",
     fileUrl: "/resume/ankit-resume-2026-12-backend-java.pdf",
     focusAreas: ["Spring Boot", "PostgreSQL", "Concurrency"],
     isCurrent: false,
-    updatedAt: new Date("2026-12-26T00:00:00Z"),
+    updatedAt: new Date("2026-12-27T00:00:00Z"),
   },
   {
     label: "AI Software Engineer",
     fileUrl: "/resume/ankit-resume-2026-12-ai-engineer.pdf",
     focusAreas: ["LLM features", "Python", "Validation"],
     isCurrent: false,
-    updatedAt: new Date("2026-12-26T00:00:00Z"),
+    updatedAt: new Date("2026-12-27T00:00:00Z"),
   },
   {
     label: "C++ Software Engineer",
     fileUrl: "/resume/ankit-resume-2026-12-cpp.pdf",
     focusAreas: ["C++26", "Concurrency", "Linux"],
     isCurrent: false,
-    updatedAt: new Date("2026-12-26T00:00:00Z"),
+    updatedAt: new Date("2026-12-27T00:00:00Z"),
   },
 ];
 
@@ -158,8 +158,6 @@ export const skills = [
 
   { category: "AI", name: "Python" },
   { category: "AI", name: "Gemini API" },
-  { category: "AI", name: "RAG" },
-  { category: "AI", name: "LangChain" },
   { category: "AI", name: "vLLM" },
   { category: "AI", name: "llama.cpp" },
   { category: "AI", name: "Output validation" },

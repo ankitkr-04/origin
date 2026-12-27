@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Wide and very tall: a phone that shows the desktop site. */
+@custom-variant tall (@media (min-width: 48rem) and (max-aspect-ratio: 2 / 3));
+
 @theme inline {
   /* THERMAL palette — cold is the resting state, heat is attention.
      Ice tones carry structure; ember/flame are spent on interaction only. */
@@ -614,6 +617,23 @@ h3 {
   }
 }
 
+/* Text that lies directly on a scene on a phone: dark only around the letters,
+   so the scene stays bright. */
+@media (width < 48rem) {
+  .text-halo {
+    text-shadow:
+      0 0 3px var(--color-void),
+      0 0 4px var(--color-void),
+      0 0 6px var(--color-void),
+      0 0 6px var(--color-void),
+      0 0 9px var(--color-void),
+      0 0 9px var(--color-void),
+      0 0 12px var(--color-void),
+      0 0 16px var(--color-void),
+      0 0 20px var(--color-void);
+  }
+}
+
 /* The same for a whole section of text. It fades at both ends: a band that
    stops suddenly shows as a straight line across the scene. */
 .text-scrim-section {
@@ -686,6 +706,24 @@ h3 {
   from {
     opacity: 0;
     translate: 0 6px;
+  }
+}
+
+/* The forge on /about, on a phone: behind the text until its own place is reached. */
+@media (width < 48rem) {
+  .forge-behind {
+    position: sticky;
+    bottom: 0;
+    opacity: 0.6;
+    transition: opacity 0.7s;
+  }
+
+  .forge-behind[data-front] {
+    opacity: 1;
+  }
+
+  .forge-behind:not([data-front]) .forge-note {
+    visibility: hidden;
   }
 }
 
