@@ -709,6 +709,24 @@ h3 {
   }
 }
 
+/* The forge on /about, on a phone: behind the text until its own place is reached. */
+@media (width < 48rem) {
+  .forge-behind {
+    position: sticky;
+    bottom: 0;
+    opacity: 0.6;
+    transition: opacity 0.7s;
+  }
+
+  .forge-behind[data-front] {
+    opacity: 1;
+  }
+
+  .forge-behind:not([data-front]) .forge-note {
+    visibility: hidden;
+  }
+}
+
 /* The forge on /projects. On a phone it stays below the bar while the texts
    pass under it; from 1024 px it fills the right half, below the edge of the texts. */
 .forge-stage {

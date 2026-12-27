@@ -96,6 +96,23 @@ test("the desktop site on a phone starts with the headline and shows the first p
   ).toBeInViewport();
 });
 
+test("on a phone the forge of About starts behind the text and comes to the front", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/about");
+  const forge = page.locator(".forge-behind");
+  await expect(forge).toBeInViewport({ ratio: 0.9 });
+  await expect(forge).not.toHaveAttribute("data-front");
+  await page.locator("figcaption").scrollIntoViewIfNeeded();
+  await expect(forge).toHaveAttribute("data-front");
+  const lessons = await page
+    .getByRole("link", { name: /What I got wrong/ })
+    .boundingBox();
+  const box = await forge.boundingBox();
+  expect(box?.y).toBeGreaterThan((lessons?.y ?? 0) + (lessons?.height ?? 0));
+});
+
 test("the flat heatmap opens at the newest month", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 800, height: 700 });

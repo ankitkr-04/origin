@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlaybackIcon } from "@/components/icons";
 import { ForgeCanvas } from "@/components/scenes/forge-canvas";
 import { REDUCED_MOTION, useMediaQuery } from "@/hooks/use-media-query";
@@ -11,7 +11,11 @@ import type { Project } from "@/types/content";
 /** The forge begins here and goes on by itself. */
 const START = { work: 0 };
 
-/** Six projects, made one after the other from the same blocks. */
+/**
+ * Six projects, made one after the other from the same blocks. On a phone the
+ * forge first glows behind the text and comes to the front on scrolling: it
+ * sticks to the bottom of the window until its own place below the text is reached.
+ */
 export function Forge({
   projects,
 }: {
@@ -20,13 +24,32 @@ export function Forge({
   const reducedMotion = useMediaQuery(REDUCED_MOTION);
   const [work, setWork] = useState(START.work);
   const [paused, setPaused] = useState(false);
+  const [inFront, setInFront] = useState(false);
+  const caption = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!caption.current) return;
+    // The caption follows the forge: once it is seen, the forge is in its place.
+    const observer = new IntersectionObserver(([entry]) =>
+      setInFront(entry.isIntersecting || entry.boundingClientRect.top < 0),
+    );
+    observer.observe(caption.current);
+    return () => observer.disconnect();
+  }, []);
 
   const bySlug = new Map(projects.map((project) => [project.slug, project]));
   const project = bySlug.get(MAIN_WORKS[work].slug);
 
   return (
-    <figure aria-label="Projects, forged one after the other">
-      <div className="relative h-[min(58svh,37.5rem)] min-h-80" aria-hidden>
+    <figure
+      aria-label="Projects, forged one after the other"
+      className="max-md:contents"
+    >
+      <div
+        data-front={inFront || undefined}
+        className="forge-behind relative h-[min(58svh,37.5rem)] min-h-80"
+        aria-hidden
+      >
         <ForgeCanvas
           works={MAIN_WORKS}
           work={work}
@@ -36,7 +59,7 @@ export function Forge({
         />
       </div>
 
-      <figcaption className="relative px-11 text-center">
+      <figcaption ref={caption} className="relative px-11 text-center">
         <div className="min-h-20">
           {project ? (
             <div key={project.slug} className="forge-caption">

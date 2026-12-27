@@ -67,13 +67,13 @@ export default async function AboutPage() {
     <>
       <SiteNav githubUrl={identity.githubUrl} />
       <main className="pt-14">
-        <section className="relative overflow-hidden py-12 md:py-16">
+        <section className="relative overflow-clip py-12 md:py-16">
           <CpuSchematic />
 
           <div className="mx-auto max-w-6xl px-5 md:px-8">
-            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.12fr]">
+            <div className="items-center gap-10 md:grid lg:grid-cols-[1fr_1.12fr]">
               {/* No Reveal: the first text must not wait for scripts */}
-              <div className="hero-ignite">
+              <div className="hero-ignite relative z-10 max-md:mb-10">
                 <p className="font-mono text-xs tracking-[0.25em] text-flame uppercase">
                   001 / About{" "}
                   <span className="text-faint">· {identity.name}</span>
@@ -82,9 +82,12 @@ export default async function AboutPage() {
                   I learn by <span className="type-molten">building</span> the
                   thing.
                 </h1>
-                <div className="mt-7 space-y-5">
+                <div className="text-halo mt-7 space-y-5">
                   {identity.aboutNarrative.map((paragraph) => (
-                    <p key={paragraph} className="leading-relaxed text-mist">
+                    <p
+                      key={paragraph}
+                      className="leading-relaxed text-mist max-md:text-polar/85"
+                    >
                       {paragraph}
                     </p>
                   ))}
@@ -92,7 +95,7 @@ export default async function AboutPage() {
                 <Link
                   href="/lessons"
                   transitionTypes={["nav"]}
-                  className="mt-4 inline-block py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
+                  className="text-halo mt-4 inline-block py-2 font-mono text-sm text-flame underline decoration-ember/40 underline-offset-4 transition-colors hover:decoration-ember"
                 >
                   What I got wrong →
                 </Link>
