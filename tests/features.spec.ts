@@ -84,6 +84,28 @@ test("the forge stays in view and shows the project that is read", async ({
     .toBeCloseTo(56, 0);
 });
 
+test("the desktop site on a phone starts with the headline and shows the first project", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1060, height: 1920 });
+  await page.goto("/");
+  const headline = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(headline?.y).toBeLessThan(300);
+  await expect(
+    page.getByRole("heading", { name: "TicketLedger" }),
+  ).toBeInViewport();
+});
+
+test("the flat heatmap opens at the newest month", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 800, height: 700 });
+  await page.goto("/about");
+  const grid = page.getByRole("region", { name: "GitHub heatmap" });
+  await grid.scrollIntoViewIfNeeded();
+  await expect(grid.locator("[data-date]").last()).toBeInViewport();
+  await expect(grid.locator("[data-date]").first()).not.toBeInViewport();
+});
+
 test("the status card never covers the headline at 768 px", async ({
   page,
 }) => {
